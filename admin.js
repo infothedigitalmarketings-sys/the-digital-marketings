@@ -45,7 +45,7 @@ const TDM_ADMIN_KEYS = {
 
 const DEFAULT_SITE_CONFIG = {
   version: 1,
-  updatedAt: '2026-11-28T10:00:00.000Z',
+  updatedAt: '2026-12-01T07:30:00.000Z',
   currency: '₹',
   bundleDiscountPercent: 15,
   seoSprintPrice: 14999,
@@ -60,10 +60,10 @@ const DEFAULT_SITE_CONFIG = {
     gstin: '',
     state: 'Gujarat (24)',
     accountName: 'The Digital Marketings',
-    bankName: '',
-    accountNo: '',
-    ifsc: '',
-    upiId: '9316954389@paytm',
+    bankName: 'Equitas Small Finance Bank',
+    accountNo: '100024327794',
+    ifsc: 'ESFB0007023',
+    upiId: 'infothedigitalmarketings@okicici',
     signatory: 'Sabir Ajmeri'
   },
   services: [
