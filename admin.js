@@ -1998,6 +1998,30 @@ function initInvoiceGenerator() {
     }
   }
 
+  function updateUpiQrCode(payableAmount, currency, docNum) {
+    const qrWrap = document.getElementById('pvUpiQrWrap');
+    const qrImg = document.getElementById('pvUpiQrImg');
+    if (!qrWrap || !qrImg) return;
+    const biz = readBusinessProfileFromForm();
+    if (!biz.upiId || currency !== '₹') {
+      qrWrap.style.display = 'none';
+      return;
+    }
+    const amt = Math.max(0, Number(payableAmount || 0)).toFixed(2);
+    const params = new URLSearchParams({
+      pa: biz.upiId,
+      pn: biz.companyName || 'The Digital Marketings',
+      cu: 'INR',
+      tn: docNum || 'Payment'
+    });
+    if (Number(amt) > 0) params.set('am', amt);
+    const upiUri = `upi://pay?${params.toString()}`;
+    qrImg.onerror = () => { qrWrap.style.display = 'none'; };
+    qrImg.onload = () => { qrWrap.style.display = 'flex'; };
+    qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${encodeURIComponent(upiUri)}`;
+    qrWrap.style.display = 'flex';
+  }
+
   function renderEditorItemsList() {
     const taxMode = taxModeSelect ? taxModeSelect.value : 'NONE';
     const taxOn = taxMode !== 'NONE';
@@ -2222,6 +2246,8 @@ function initInvoiceGenerator() {
 
     const wordsTarget = advancePaid > 0 ? balanceDue : grandTotal;
     if (wordsEl) wordsEl.textContent = numberToWords(Math.round(wordsTarget), currency);
+
+    updateUpiQrCode(wordsTarget, currency, docNumberInput ? docNumberInput.value.trim() : '');
 
     return {
       subtotal, discountType, discountValue: rawDiscountVal, discountAmount,
@@ -2671,10 +2697,25 @@ function initInvoiceGenerator() {
   }
 
   if (printBtn) {
+    const originalTitle = document.title;
+    const applyPdfTitle = () => {
+      const num = (docNumberInput ? docNumberInput.value.trim() : 'TDM-DOC').replace(/[^a-zA-Z0-9-_]+/g, '-');
+      const client = (clientNameInput ? clientNameInput.value.trim() : 'Client').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      document.title = client ? `${num}_${client}` : num;
+    };
+    const restoreTitle = () => {
+      document.title = originalTitle;
+    };
+    window.addEventListener('afterprint', restoreTitle);
+
     printBtn.addEventListener('click', () => {
       const invTabBtn = document.querySelector('.nav-item-btn[data-tab="invoice"]');
       if (invTabBtn && !invTabBtn.classList.contains('active')) invTabBtn.click();
-      setTimeout(() => window.print(), 50);
+      applyPdfTitle();
+      setTimeout(() => {
+        window.print();
+        setTimeout(restoreTitle, 1000);
+      }, 60);
     });
   }
 }

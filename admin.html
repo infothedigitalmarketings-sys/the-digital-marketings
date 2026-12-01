@@ -814,7 +814,13 @@
               <div class="inv-summary-grid">
                 <div class="inv-bank-box" id="pvBankBox">
                   <h5>Payment / UPI Details</h5>
-                  <div id="pvBankContent"></div>
+                  <div class="inv-bank-flex">
+                    <div id="pvBankContent" style="flex: 1; min-width: 0;"></div>
+                    <div id="pvUpiQrWrap" class="inv-upi-qr-wrap" style="display: none;">
+                      <img id="pvUpiQrImg" alt="UPI Scan & Pay QR" width="90" height="90">
+                      <span>Scan &amp; Pay UPI</span>
+                    </div>
+                  </div>
                 </div>
 
                 <div class="inv-calc-box">
