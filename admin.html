@@ -499,222 +499,379 @@
       </section>
 
       <!-- ====================================================================
-           VIEW 4: ESTIMATE & PROFESSIONAL INVOICE GENERATOR
+           VIEW 4: ESTIMATE & PROFESSIONAL INVOICE STUDIO
            ==================================================================== -->
       <section class="admin-content-view" id="view-invoice">
-        <div class="invoice-toolbar no-print" style="flex-direction: column; align-items: stretch; gap: 14px;">
+        <!-- Top Action Bar -->
+        <div class="invoice-toolbar no-print">
           <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
             <div style="display: flex; flex-direction: column; gap: 4px;">
               <label class="admin-label" style="margin: 0; font-size: 0.72rem;" for="invDocTypeSelect">Document Type</label>
-              <select id="invDocTypeSelect" class="admin-select" style="width: 175px;">
+              <select id="invDocTypeSelect" class="admin-select" style="width: 185px;">
                 <option value="ESTIMATE" selected>📋 Estimate / Quote</option>
                 <option value="PROFORMA">📄 Proforma Invoice</option>
                 <option value="INVOICE">🧾 Invoice (Non-GST)</option>
                 <option value="TAX_INVOICE">🏛️ Tax Invoice (GST)</option>
               </select>
             </div>
-
             <div style="display: flex; flex-direction: column; gap: 4px;">
-              <label class="admin-label" style="margin: 0; font-size: 0.72rem;" for="invCrmClientSelect">Load Client from CRM</label>
-              <select id="invCrmClientSelect" class="admin-select" style="width: 200px;">
+              <label class="admin-label" style="margin: 0; font-size: 0.72rem;" for="invCrmClientSelect">Quick Load CRM Client</label>
+              <select id="invCrmClientSelect" class="admin-select" style="width: 210px;">
                 <option value="">-- Select CRM Lead --</option>
               </select>
             </div>
-
-            <div style="display: flex; flex-direction: column; gap: 4px;">
-              <label class="admin-label" style="margin: 0; font-size: 0.72rem;" for="invCurrencySelect">Currency</label>
-              <select id="invCurrencySelect" class="admin-select" style="width: 115px;">
-                <option value="₹">₹ INR</option>
-                <option value="$">$ USD</option>
-                <option value="AED">AED</option>
-                <option value="€">€ EUR</option>
-                <option value="£">£ GBP</option>
-              </select>
-            </div>
-
-            <div style="display: flex; flex-direction: column; gap: 4px;">
-              <label class="admin-label" style="margin: 0; font-size: 0.72rem;" for="invDiscountPercent">Discount %</label>
-              <input type="number" id="invDiscountPercent" class="admin-input" value="0" min="0" max="100" style="width: 85px;">
-            </div>
-
-            <div style="display: flex; flex-direction: column; gap: 4px;">
-              <label class="admin-label" style="margin: 0; font-size: 0.72rem;" for="invAdvancePaidInput">Advance Paid</label>
-              <input type="number" id="invAdvancePaidInput" class="admin-input" value="0" min="0" step="100" style="width: 110px;">
-            </div>
-
-            <div style="display: flex; flex-direction: column; gap: 4px;">
-              <label class="admin-label" style="margin: 0; font-size: 0.72rem;" for="invPaymentStatusSelect">Status</label>
-              <select id="invPaymentStatusSelect" class="admin-select" style="width: 145px;">
-                <option value="ESTIMATE">📋 Estimate</option>
-                <option value="UNPAID">⏳ Unpaid</option>
-                <option value="PARTIAL">🟡 Partial Paid</option>
-                <option value="PAID">✅ Paid</option>
-              </select>
-            </div>
-
-            <div style="display: flex; flex-direction: column; gap: 4px;">
-              <label class="admin-label" style="margin: 0; font-size: 0.72rem;" for="invLoadServiceSelect">Add Live Rate</label>
-              <select id="invLoadServiceSelect" class="admin-select" style="width: 210px;">
-                <option value="">+ Quick Add Live Service Rate...</option>
-              </select>
-            </div>
-
-            <label style="display: flex; align-items: center; gap: 7px; font-size: 0.82rem; color: var(--admin-text-body); margin-top: 16px; cursor: pointer;">
-              <input type="checkbox" id="invIncludeTaxToggle" style="width: 16px; height: 16px; accent-color: var(--admin-primary);">
-              <span>Include GST / Tax</span>
-            </label>
-          </div>
-
-          <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; align-items: center; border-top: 1px solid var(--admin-border); padding-top: 12px;">
-            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-              <button type="button" class="btn-outline-cyber" id="invNewDocBtn">
-                <span>🆕 New Estimate</span>
-              </button>
-              <button type="button" class="btn-secondary" id="invSaveDocBtn">
-                <span>💾 Save to History</span>
-              </button>
-            </div>
-
-            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-              <button type="button" class="btn-whatsapp" id="invSendWhatsAppBtn" style="padding: 10px 16px; font-size: 0.88rem;">
-                <span>💬 Send on WhatsApp</span>
-              </button>
-              <button type="button" class="btn-outline-cyber" id="invSendEmailBtn">
-                <span>✉️ Send via Email</span>
-              </button>
-              <button type="button" class="btn-cyber" id="invPrintBtn">
-                <span>🖨️ Print / Save PDF</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Printable Luxury Estimate / Invoice Paper Canvas -->
-        <div class="invoice-paper" id="printableInvoice">
-          
-          <!-- Header -->
-          <div class="inv-header">
-            <div class="inv-brand-col">
-              <img src="assets/logo.png" alt="The Digital Marketings" class="inv-logo-img">
-              <div class="inv-company-name">The Digital Marketings</div>
-              <div class="inv-address-line">
-                Ahmedabad HQ, Gujarat, India • Pin 380001<br>
-                Founder &amp; CEO: Sabir Ajmeri<br>
-                Phone: +91 9316954389 • Email: infothedigitalmarketings@gmail.com<br>
-                Website: thedigitalmarketings.com
-              </div>
-            </div>
-            <div class="inv-meta-col">
-              <div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px;">
-                <span class="inv-paper-status-pill" id="invPaperStatusPill">ESTIMATE</span>
-                <div class="inv-badge-title" id="invDocBadgeTitle" style="margin-bottom: 0;">ESTIMATE</div>
-              </div>
-              <div class="inv-meta-item" style="margin-top: 10px;"><span id="invNumberLabel">Estimate #:</span> <strong id="invDocNumber" contenteditable="true">TDM-EST-2026-001</strong></div>
-              <div class="inv-meta-item"><span id="invDateLabel">Estimate Date:</span> <strong id="invDocDate" contenteditable="true">28 Nov 2026</strong></div>
-              <div class="inv-meta-item"><span id="invDueLabel">Valid Until:</span> <strong id="invDueDate" contenteditable="true">05 Dec 2026</strong></div>
-              <div class="inv-meta-item" id="invGstinRow" style="display: none;">GSTIN / Tax ID: <strong id="invGstinVal" contenteditable="true">24AAAAA0000A1Z5</strong></div>
-            </div>
-          </div>
-
-          <!-- Billed To / Client Info -->
-          <div class="inv-bill-row">
-            <div class="inv-bill-col">
-              <h4 id="invBillToHeading">Prepared For (Client Details)</h4>
-              <div class="inv-bill-name" id="invClientName" contenteditable="true">Patel Textile Exporters Pvt Ltd</div>
-              <div class="inv-bill-text" id="invClientAttn" contenteditable="true">Attn: Mr. Rajesh Patel (Managing Director)</div>
-              <div class="inv-bill-text" id="invClientAddress" contenteditable="true">S.G. Highway, Ahmedabad, Gujarat, India</div>
-              <div class="inv-bill-text">Phone / WA: <strong id="invClientPhone" contenteditable="true">+91 98250 12345</strong></div>
-              <div class="inv-bill-text">Email: <strong id="invClientEmail" contenteditable="true">rajesh@pateltextiles.com</strong></div>
-            </div>
-            <div class="inv-bill-col">
-              <h4>Project &amp; Payment Terms</h4>
-              <div class="inv-bill-text"><strong>Project:</strong> <span id="invProjectTitle" contenteditable="true">360° Digital Marketing &amp; Fast Google SEO Sprint</span></div>
-              <div class="inv-bill-text"><strong>Payment Mode:</strong> <span id="invPaymentMode" contenteditable="true">Bank NEFT / RTGS / UPI</span></div>
-              <div class="inv-bill-text"><strong>Term:</strong> <span id="invPaymentTerms" contenteditable="true">Valid for 7 days • 50% Advance to Start</span></div>
-            </div>
-          </div>
-
-          <!-- Line Items Table -->
-          <table class="inv-table">
-            <thead>
-              <tr>
-                <th style="width: 48%;">Service Description</th>
-                <th style="width: 10%; text-align: center;">Qty</th>
-                <th style="width: 16%; text-align: right;">Rate</th>
-                <th class="inv-tax-col" style="width: 10%; text-align: center; display: none;">Tax %</th>
-                <th style="width: 16%; text-align: right;">Amount</th>
-                <th class="no-print" style="width: 36px; text-align: center;"></th>
-              </tr>
-            </thead>
-            <tbody id="invoiceItemsTableBody">
-              <!-- Dynamically rendered rows -->
-            </tbody>
-          </table>
-
-          <div style="margin-bottom: 20px;" class="no-print">
-            <button type="button" class="btn-outline-cyber inv-add-row-btn" id="invAddRowBtn">
-              ➕ Add Service Line Item
+            <button type="button" class="btn-outline-cyber" id="invNewDocBtn" style="margin-top: 16px;">
+              <span>🆕 New Blank</span>
+            </button>
+            <button type="button" class="btn-secondary" id="invSaveDocBtn" style="margin-top: 16px;">
+              <span>💾 Save</span>
             </button>
           </div>
 
-          <!-- Summary & Bank Details -->
-          <div class="inv-summary-grid">
-            <div class="inv-bank-box">
-              <h5>Official Bank Transfer / UPI Details</h5>
-              <div><strong>Account Name:</strong> The Digital Marketings</div>
-              <div><strong>Bank Name:</strong> HDFC Bank Ltd</div>
-              <div><strong>Account No:</strong> 50200084729104</div>
-              <div><strong>IFSC Code:</strong> HDFC0001234</div>
-              <div><strong>UPI ID:</strong> 9316954389@paytm / sabirajmeri@okhdfcbank</div>
-              <div style="margin-top: 8px; font-size: 0.75rem; color: #64748B;">
-                * Please share screenshot of transaction to +91 9316954389 after payment.
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+            <button type="button" class="btn-whatsapp" id="invSendWhatsAppBtn" style="padding: 10px 15px; font-size: 0.86rem;">
+              <span>💬 WhatsApp</span>
+            </button>
+            <button type="button" class="btn-outline-cyber" id="invSendEmailBtn">
+              <span>✉️ Email</span>
+            </button>
+            <button type="button" class="btn-cyber" id="invPrintBtn">
+              <span>🖨️ Print / Save PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2-Column Studio Grid: Left Form | Right Live A4 Preview -->
+        <div class="inv-studio-grid">
+          
+          <!-- LEFT COLUMN: Clean Editor Form -->
+          <div class="inv-editor-panel no-print">
+            
+            <!-- 1. Document Meta & Status -->
+            <div class="admin-card inv-editor-card">
+              <h4 class="inv-editor-heading">1. Document Details</h4>
+              <div class="form-grid-2">
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="invDocNumberInput">Document #</label>
+                  <input type="text" id="invDocNumberInput" class="admin-input" value="TDM-EST-2026-001">
+                </div>
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="invPaymentStatusSelect">Status</label>
+                  <select id="invPaymentStatusSelect" class="admin-select">
+                    <option value="DRAFT">📝 Draft</option>
+                    <option value="SENT">📤 Sent</option>
+                    <option value="UNPAID">⏳ Unpaid</option>
+                    <option value="PARTIAL">🟡 Partial Paid</option>
+                    <option value="PAID">✅ Paid</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-grid-3" style="margin-top: 10px;">
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="invDocDateInput">Issue Date</label>
+                  <input type="date" id="invDocDateInput" class="admin-input">
+                </div>
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="invDueDateInput" id="invDueInputLabel">Valid Until</label>
+                  <input type="date" id="invDueDateInput" class="admin-input">
+                </div>
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="invCurrencySelect">Currency</label>
+                  <select id="invCurrencySelect" class="admin-select">
+                    <option value="₹">₹ INR</option>
+                    <option value="$">$ USD</option>
+                    <option value="AED">AED</option>
+                    <option value="€">€ EUR</option>
+                    <option value="£">£ GBP</option>
+                  </select>
+                </div>
               </div>
             </div>
 
-            <div class="inv-calc-box">
-              <div class="inv-calc-row">
-                <span>Subtotal:</span>
-                <span id="invSubtotalVal">₹ 0.00</span>
+            <!-- 2. Client Details -->
+            <div class="admin-card inv-editor-card">
+              <h4 class="inv-editor-heading">2. Client Details</h4>
+              <div class="form-grid-2">
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="invClientNameInput">Client / Company Name *</label>
+                  <input type="text" id="invClientNameInput" class="admin-input" placeholder="e.g. Patel Textiles Pvt Ltd">
+                </div>
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="invClientAttnInput">Contact Person</label>
+                  <input type="text" id="invClientAttnInput" class="admin-input" placeholder="e.g. Rajesh Patel">
+                </div>
               </div>
-              <div class="inv-calc-row" id="invDiscountRow" style="display: none; color: #059669;">
-                <span>Discount (<span id="invDiscountPctLabel">0</span>%):</span>
-                <span id="invDiscountVal">- ₹ 0.00</span>
+              <div class="form-grid-2" style="margin-top: 10px;">
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="invClientPhoneInput">WhatsApp / Phone *</label>
+                  <input type="tel" id="invClientPhoneInput" class="admin-input" placeholder="+91 98250 12345">
+                </div>
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="invClientEmailInput">Client Email</label>
+                  <input type="email" id="invClientEmailInput" class="admin-input" placeholder="client@company.com">
+                </div>
               </div>
-              <div class="inv-calc-row" id="invTaxableRow" style="display: none;">
-                <span>Taxable Amount:</span>
-                <span id="invTaxableVal">₹ 0.00</span>
+              <div class="admin-form-group" style="margin-top: 10px; margin-bottom: 0;">
+                <label class="admin-label" for="invClientAddressInput">Client Address &amp; City</label>
+                <input type="text" id="invClientAddressInput" class="admin-input" placeholder="S.G. Highway, Ahmedabad, Gujarat">
               </div>
-              <div class="inv-calc-row" id="invTaxSummaryRow" style="display: none;">
-                <span>GST / Tax Total:</span>
-                <span id="invTaxVal">₹ 0.00</span>
-              </div>
-              <div class="inv-calc-row grand-total">
-                <span id="invGrandTotalLabel">Estimated Total:</span>
-                <span id="invGrandTotalVal">₹ 0.00</span>
-              </div>
-              <div class="inv-calc-row" id="invAdvanceRow" style="display: none;">
-                <span>Advance Paid:</span>
-                <span id="invAdvanceVal">- ₹ 0.00</span>
-              </div>
-              <div class="inv-calc-row" id="invBalanceRow" style="display: none; font-weight: 800; color: #0F172A;">
-                <span>Balance Due:</span>
-                <span id="invBalanceVal">₹ 0.00</span>
-              </div>
-              <div class="inv-in-words" id="invAmountInWords">
-                Zero Only (₹)
+              <div class="form-grid-2" id="invClientGstFields" style="margin-top: 10px; display: none;">
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="invClientGstinInput">Client GSTIN (Optional)</label>
+                  <input type="text" id="invClientGstinInput" class="admin-input" placeholder="e.g. 24ABCDE1234F1Z5">
+                </div>
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="invPlaceOfSupplyInput">Place of Supply</label>
+                  <input type="text" id="invPlaceOfSupplyInput" class="admin-input" value="Gujarat (24)">
+                </div>
               </div>
             </div>
+
+            <!-- 3. Line Items Builder -->
+            <div class="admin-card inv-editor-card">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+                <h4 class="inv-editor-heading" style="margin-bottom: 0;">3. Services / Items</h4>
+                <select id="invLoadServiceSelect" class="admin-select" style="width: 220px; padding: 7px 10px; font-size: 0.8rem;">
+                  <option value="">+ Quick Add Live Rate...</option>
+                </select>
+              </div>
+              <div id="invEditorItemsList" style="display: flex; flex-direction: column; gap: 10px;">
+                <!-- Populated dynamically by admin.js -->
+              </div>
+              <button type="button" class="btn-outline-cyber" id="invAddRowBtn" style="margin-top: 12px; width: 100%; padding: 8px;">
+                ➕ Add Service Line Item
+              </button>
+            </div>
+
+            <!-- 4. Tax, Discount, Advance & Terms -->
+            <div class="admin-card inv-editor-card">
+              <h4 class="inv-editor-heading">4. Tax, Discount &amp; Terms</h4>
+              <div class="form-grid-3">
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="invTaxModeSelect">GST / Tax Mode</label>
+                  <select id="invTaxModeSelect" class="admin-select">
+                    <option value="NONE">No Tax (0%)</option>
+                    <option value="CGST_SGST">CGST + SGST</option>
+                    <option value="IGST">IGST (Inter-State)</option>
+                  </select>
+                </div>
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="invDiscountTypeSelect">Discount Type</label>
+                  <select id="invDiscountTypeSelect" class="admin-select">
+                    <option value="PERCENT">Percent (%)</option>
+                    <option value="FLAT">Flat Amount</option>
+                  </select>
+                </div>
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="invDiscountValueInput">Discount Value</label>
+                  <input type="number" id="invDiscountValueInput" class="admin-input" value="0" min="0" step="1">
+                </div>
+              </div>
+              <div class="form-grid-2" style="margin-top: 10px;">
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="invAdvancePaidInput">Advance Paid</label>
+                  <input type="number" id="invAdvancePaidInput" class="admin-input" value="0" min="0" step="100">
+                </div>
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="invProjectTitleInput">Project / Subject</label>
+                  <input type="text" id="invProjectTitleInput" class="admin-input" value="360° Digital Marketing &amp; Growth Sprint">
+                </div>
+              </div>
+              <div class="form-grid-2" style="margin-top: 10px;">
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="invPaymentModeInput">Payment Mode</label>
+                  <input type="text" id="invPaymentModeInput" class="admin-input" value="UPI / Bank NEFT / IMPS">
+                </div>
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="invPaymentTermsInput">Payment Terms</label>
+                  <input type="text" id="invPaymentTermsInput" class="admin-input" value="Valid for 7 days • 50% Advance to Start">
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. My Business / Bank / UPI Profile (Saved) -->
+            <details class="admin-card inv-editor-card">
+              <summary class="inv-editor-heading" style="cursor: pointer; margin-bottom: 0; list-style: none; display: flex; justify-content: space-between; align-items: center;">
+                <span>5. My Business, Bank &amp; UPI Details (Saved)</span>
+                <span style="font-size: 0.78rem; color: var(--admin-primary);">▼ Edit</span>
+              </summary>
+              <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+                <div class="form-grid-2">
+                  <div class="admin-form-group" style="margin-bottom: 0;">
+                    <label class="admin-label" for="bizCompanyName">Company Name</label>
+                    <input type="text" id="bizCompanyName" class="admin-input">
+                  </div>
+                  <div class="admin-form-group" style="margin-bottom: 0;">
+                    <label class="admin-label" for="bizSignatory">Founder / Signatory</label>
+                    <input type="text" id="bizSignatory" class="admin-input">
+                  </div>
+                </div>
+                <div class="admin-form-group" style="margin-bottom: 0;">
+                  <label class="admin-label" for="bizAddress">Business Address</label>
+                  <input type="text" id="bizAddress" class="admin-input">
+                </div>
+                <div class="form-grid-2">
+                  <div class="admin-form-group" style="margin-bottom: 0;">
+                    <label class="admin-label" for="bizPhone">Business Phone</label>
+                    <input type="text" id="bizPhone" class="admin-input">
+                  </div>
+                  <div class="admin-form-group" style="margin-bottom: 0;">
+                    <label class="admin-label" for="bizEmail">Business Email</label>
+                    <input type="text" id="bizEmail" class="admin-input">
+                  </div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="admin-form-group" style="margin-bottom: 0;">
+                    <label class="admin-label" for="bizGstin">Your GSTIN (Optional)</label>
+                    <input type="text" id="bizGstin" class="admin-input" placeholder="Leave blank if unregistered">
+                  </div>
+                  <div class="admin-form-group" style="margin-bottom: 0;">
+                    <label class="admin-label" for="bizUpiId">Official UPI ID</label>
+                    <input type="text" id="bizUpiId" class="admin-input" placeholder="9316954389@paytm">
+                  </div>
+                </div>
+                <div class="form-grid-3">
+                  <div class="admin-form-group" style="margin-bottom: 0;">
+                    <label class="admin-label" for="bizBankName">Bank Name</label>
+                    <input type="text" id="bizBankName" class="admin-input" placeholder="e.g. HDFC Bank">
+                  </div>
+                  <div class="admin-form-group" style="margin-bottom: 0;">
+                    <label class="admin-label" for="bizAccountNo">Account Number</label>
+                    <input type="text" id="bizAccountNo" class="admin-input" placeholder="Optional">
+                  </div>
+                  <div class="admin-form-group" style="margin-bottom: 0;">
+                    <label class="admin-label" for="bizIfsc">IFSC Code</label>
+                    <input type="text" id="bizIfsc" class="admin-input" placeholder="Optional">
+                  </div>
+                </div>
+                <button type="button" class="btn-cyber" id="saveBizProfileBtn" style="margin-top: 6px;">
+                  <span>💾 Save Business &amp; Bank Profile</span>
+                </button>
+              </div>
+            </details>
           </div>
 
-          <!-- Footer Signature Note -->
-          <div class="inv-footer-note" style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: flex-end; font-size: 0.8rem; color: #64748B;">
-            <div>
-              <p>Thank you for choosing <strong>The Digital Marketings</strong> as your growth partner!</p>
-              <p id="invFooterDocNote">This is an estimate valid for 7 days. Final invoice will be issued upon project confirmation.</p>
-            </div>
-            <div style="text-align: right;">
-              <div style="font-family: 'Outfit', sans-serif; font-weight: 800; color: #0F172A; font-size: 0.95rem;">Sabir Ajmeri</div>
-              <div>Authorized Signatory</div>
+          <!-- RIGHT COLUMN: Live Printable A4 Paper Preview -->
+          <div class="inv-preview-panel">
+            <div class="invoice-paper" id="printableInvoice">
+              
+              <!-- Header -->
+              <div class="inv-header">
+                <div class="inv-brand-col">
+                  <img src="assets/logo.png" alt="The Digital Marketings" class="inv-logo-img">
+                  <div class="inv-company-name" id="pvCompanyName">The Digital Marketings</div>
+                  <div class="inv-address-line" id="pvCompanyMeta">
+                    Ahmedabad HQ, Gujarat, India • Pin 380001<br>
+                    Phone: +91 9316954389 • Email: infothedigitalmarketings@gmail.com<br>
+                    Website: thedigitalmarketings.com
+                  </div>
+                </div>
+                <div class="inv-meta-col">
+                  <div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px;">
+                    <span class="inv-paper-status-pill" id="invPaperStatusPill" style="display: none;">UNPAID</span>
+                    <div class="inv-badge-title" id="invDocBadgeTitle" style="margin-bottom: 0;">ESTIMATE</div>
+                  </div>
+                  <div class="inv-meta-item" style="margin-top: 10px;"><span id="invNumberLabel">Estimate #:</span> <strong id="pvDocNumber">TDM-EST-2026-001</strong></div>
+                  <div class="inv-meta-item"><span id="invDateLabel">Estimate Date:</span> <strong id="pvDocDate">-</strong></div>
+                  <div class="inv-meta-item"><span id="invDueLabel">Valid Until:</span> <strong id="pvDueDate">-</strong></div>
+                  <div class="inv-meta-item" id="pvBizGstinRow" style="display: none;">GSTIN: <strong id="pvBizGstin">-</strong></div>
+                  <div class="inv-meta-item" id="pvPlaceSupplyRow" style="display: none;">Place of Supply: <strong id="pvPlaceSupply">Gujarat (24)</strong></div>
+                </div>
+              </div>
+
+              <!-- Client & Project Row -->
+              <div class="inv-bill-row">
+                <div class="inv-bill-col">
+                  <h4 id="invBillToHeading">Prepared For</h4>
+                  <div class="inv-bill-name" id="pvClientName">Client Name</div>
+                  <div class="inv-bill-text" id="pvClientAttn" style="display: none;"></div>
+                  <div class="inv-bill-text" id="pvClientAddress" style="display: none;"></div>
+                  <div class="inv-bill-text" id="pvClientPhoneRow" style="display: none;">Phone / WA: <strong id="pvClientPhone"></strong></div>
+                  <div class="inv-bill-text" id="pvClientEmailRow" style="display: none;">Email: <strong id="pvClientEmail"></strong></div>
+                  <div class="inv-bill-text" id="pvClientGstinRow" style="display: none;">Client GSTIN: <strong id="pvClientGstin"></strong></div>
+                </div>
+                <div class="inv-bill-col">
+                  <h4>Project &amp; Terms</h4>
+                  <div class="inv-bill-text"><strong>Project:</strong> <span id="pvProjectTitle">360° Digital Marketing &amp; Growth Sprint</span></div>
+                  <div class="inv-bill-text"><strong>Payment Mode:</strong> <span id="pvPaymentMode">UPI / Bank NEFT / IMPS</span></div>
+                  <div class="inv-bill-text"><strong>Terms:</strong> <span id="pvPaymentTerms">Valid for 7 days • 50% Advance to Start</span></div>
+                </div>
+              </div>
+
+              <!-- Read-Only Clean A4 Line Items Table -->
+              <table class="inv-table" id="pvItemsTable">
+                <thead>
+                  <tr id="pvItemsHeaderRow">
+                    <!-- Dynamic column headers for 100% alignment with or without GST -->
+                  </tr>
+                </thead>
+                <tbody id="pvItemsTableBody">
+                  <!-- Populated by admin.js -->
+                </tbody>
+              </table>
+
+              <!-- Summary & Bank Details -->
+              <div class="inv-summary-grid">
+                <div class="inv-bank-box" id="pvBankBox">
+                  <h5>Payment / UPI Details</h5>
+                  <div id="pvBankContent"></div>
+                </div>
+
+                <div class="inv-calc-box">
+                  <div class="inv-calc-row">
+                    <span>Subtotal:</span>
+                    <span id="invSubtotalVal">₹ 0.00</span>
+                  </div>
+                  <div class="inv-calc-row" id="invDiscountRow" style="display: none; color: #059669;">
+                    <span id="invDiscountRowLabel">Discount:</span>
+                    <span id="invDiscountVal">- ₹ 0.00</span>
+                  </div>
+                  <div class="inv-calc-row" id="invTaxableRow" style="display: none;">
+                    <span>Taxable Value:</span>
+                    <span id="invTaxableVal">₹ 0.00</span>
+                  </div>
+                  <div class="inv-calc-row" id="invCgstRow" style="display: none;">
+                    <span>CGST:</span>
+                    <span id="invCgstVal">₹ 0.00</span>
+                  </div>
+                  <div class="inv-calc-row" id="invSgstRow" style="display: none;">
+                    <span>SGST:</span>
+                    <span id="invSgstVal">₹ 0.00</span>
+                  </div>
+                  <div class="inv-calc-row" id="invIgstRow" style="display: none;">
+                    <span>IGST:</span>
+                    <span id="invIgstVal">₹ 0.00</span>
+                  </div>
+                  <div class="inv-calc-row grand-total">
+                    <span id="invGrandTotalLabel">Estimated Total:</span>
+                    <span id="invGrandTotalVal">₹ 0.00</span>
+                  </div>
+                  <div class="inv-calc-row" id="invAdvanceRow" style="display: none;">
+                    <span>Advance Paid:</span>
+                    <span id="invAdvanceVal">- ₹ 0.00</span>
+                  </div>
+                  <div class="inv-calc-row" id="invBalanceRow" style="display: none; font-weight: 800; color: #0F172A;">
+                    <span>Balance Due:</span>
+                    <span id="invBalanceVal">₹ 0.00</span>
+                  </div>
+                  <div class="inv-in-words" id="invAmountInWords">
+                    Zero Only
+                  </div>
+                </div>
+              </div>
+
+              <!-- Footer Signature Note -->
+              <div class="inv-footer-note" style="margin-top: 32px; padding-top: 16px; border-top: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: flex-end; font-size: 0.78rem; color: #64748B;">
+                <div>
+                  <p>Thank you for choosing <strong id="pvFooterCompany">The Digital Marketings</strong>!</p>
+                  <p id="invFooterDocNote">This is an estimate valid for 7 days. Final invoice will be issued upon project confirmation.</p>
+                </div>
+                <div style="text-align: right;">
+                  <div style="font-family: 'Outfit', sans-serif; font-weight: 800; color: #0F172A; font-size: 0.95rem;" id="pvSignatory">Sabir Ajmeri</div>
+                  <div>Authorized Signatory</div>
+                </div>
+              </div>
+
             </div>
           </div>
 
@@ -725,7 +882,7 @@
           <div class="admin-card-header" style="flex-wrap: wrap;">
             <div class="card-title-wrap">
               <h3 class="admin-card-title">🗂️ Saved Estimates &amp; Invoices History</h3>
-              <p class="admin-card-subtitle">Purane Estimates ko 1-click me dobara kholein ya Tax Invoice me convert karein</p>
+              <p class="admin-card-subtitle">Kisi bhi Estimate/Invoice ko Open, Duplicate, Mark Paid, ya Tax Invoice me convert karein</p>
             </div>
           </div>
           <div class="table-responsive">

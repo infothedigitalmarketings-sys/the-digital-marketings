@@ -5,6 +5,22 @@
   "bundleDiscountPercent": 15,
   "seoSprintPrice": 14999,
   "leadWebhookUrl": "",
+  "businessProfile": {
+    "companyName": "The Digital Marketings",
+    "address": "Ahmedabad HQ, Gujarat, India • Pin 380001",
+    "founder": "Sabir Ajmeri",
+    "phone": "+91 9316954389",
+    "email": "infothedigitalmarketings@gmail.com",
+    "website": "thedigitalmarketings.com",
+    "gstin": "",
+    "state": "Gujarat (24)",
+    "accountName": "The Digital Marketings",
+    "bankName": "",
+    "accountNo": "",
+    "ifsc": "",
+    "upiId": "9316954389@paytm",
+    "signatory": "Sabir Ajmeri"
+  },
   "services": [
     {
       "id": "smm",

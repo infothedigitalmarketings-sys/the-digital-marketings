@@ -50,6 +50,22 @@ const DEFAULT_SITE_CONFIG = {
   bundleDiscountPercent: 15,
   seoSprintPrice: 14999,
   leadWebhookUrl: '',
+  businessProfile: {
+    companyName: 'The Digital Marketings',
+    address: 'Ahmedabad HQ, Gujarat, India • Pin 380001',
+    founder: 'Sabir Ajmeri',
+    phone: '+91 9316954389',
+    email: 'infothedigitalmarketings@gmail.com',
+    website: 'thedigitalmarketings.com',
+    gstin: '',
+    state: 'Gujarat (24)',
+    accountName: 'The Digital Marketings',
+    bankName: '',
+    accountNo: '',
+    ifsc: '',
+    upiId: '9316954389@paytm',
+    signatory: 'Sabir Ajmeri'
+  },
   services: [
     {
       id: 'smm',
@@ -1716,58 +1732,125 @@ function populateInvoiceCrmPicker() {
   crmPicker.innerHTML = `<option value="">-- Select CRM Lead --</option>${options}`;
 }
 
-function formatInvoiceDate(date) {
+function formatInvoiceDate(dateStrOrObj) {
+  const date = dateStrOrObj instanceof Date ? dateStrOrObj : new Date(dateStrOrObj);
+  if (Number.isNaN(date.getTime())) return String(dateStrOrObj || '');
   return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
+function toInputDateStr(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getBusinessProfile() {
+  const cfg = getSiteConfig();
+  return { ...DEFAULT_SITE_CONFIG.businessProfile, ...(cfg.businessProfile || {}) };
+}
+
 function initInvoiceGenerator() {
-  const itemsContainer = document.getElementById('invoiceItemsTableBody');
-  const addRowBtn = document.getElementById('invAddRowBtn');
-  const printBtn = document.getElementById('invPrintBtn');
+  const editorItemsList = document.getElementById('invEditorItemsList');
+  const pvItemsHeaderRow = document.getElementById('pvItemsHeaderRow');
+  const pvItemsTableBody = document.getElementById('pvItemsTableBody');
+  if (!editorItemsList || !pvItemsTableBody) return;
+
   const docTypeSelect = document.getElementById('invDocTypeSelect');
   const crmClientSelect = document.getElementById('invCrmClientSelect');
-  const currencySelect = document.getElementById('invCurrencySelect');
-  const discountInput = document.getElementById('invDiscountPercent');
-  const advanceInput = document.getElementById('invAdvancePaidInput');
-  const statusSelect = document.getElementById('invPaymentStatusSelect');
-  const includeTaxToggle = document.getElementById('invIncludeTaxToggle');
-  const servicePicker = document.getElementById('invLoadServiceSelect');
-
   const newDocBtn = document.getElementById('invNewDocBtn');
   const saveDocBtn = document.getElementById('invSaveDocBtn');
   const sendWaBtn = document.getElementById('invSendWhatsAppBtn');
   const sendEmailBtn = document.getElementById('invSendEmailBtn');
+  const printBtn = document.getElementById('invPrintBtn');
+  const addRowBtn = document.getElementById('invAddRowBtn');
+  const servicePicker = document.getElementById('invLoadServiceSelect');
 
-  const badgeTitleEl = document.getElementById('invDocBadgeTitle');
+  // Left Editor Inputs
+  const docNumberInput = document.getElementById('invDocNumberInput');
+  const statusSelect = document.getElementById('invPaymentStatusSelect');
+  const docDateInput = document.getElementById('invDocDateInput');
+  const dueDateInput = document.getElementById('invDueDateInput');
+  const dueInputLabel = document.getElementById('invDueInputLabel');
+  const currencySelect = document.getElementById('invCurrencySelect');
+
+  const clientNameInput = document.getElementById('invClientNameInput');
+  const clientAttnInput = document.getElementById('invClientAttnInput');
+  const clientPhoneInput = document.getElementById('invClientPhoneInput');
+  const clientEmailInput = document.getElementById('invClientEmailInput');
+  const clientAddressInput = document.getElementById('invClientAddressInput');
+  const clientGstFields = document.getElementById('invClientGstFields');
+  const clientGstinInput = document.getElementById('invClientGstinInput');
+  const placeSupplyInput = document.getElementById('invPlaceOfSupplyInput');
+
+  const taxModeSelect = document.getElementById('invTaxModeSelect');
+  const discountTypeSelect = document.getElementById('invDiscountTypeSelect');
+  const discountValueInput = document.getElementById('invDiscountValueInput');
+  const advanceInput = document.getElementById('invAdvancePaidInput');
+  const projectTitleInput = document.getElementById('invProjectTitleInput');
+  const paymentModeInput = document.getElementById('invPaymentModeInput');
+  const paymentTermsInput = document.getElementById('invPaymentTermsInput');
+
+  // Business Profile Inputs
+  const bizCompanyEl = document.getElementById('bizCompanyName');
+  const bizSignatoryEl = document.getElementById('bizSignatory');
+  const bizAddressEl = document.getElementById('bizAddress');
+  const bizPhoneEl = document.getElementById('bizPhone');
+  const bizEmailEl = document.getElementById('bizEmail');
+  const bizGstinEl = document.getElementById('bizGstin');
+  const bizUpiEl = document.getElementById('bizUpiId');
+  const bizBankEl = document.getElementById('bizBankName');
+  const bizAccEl = document.getElementById('bizAccountNo');
+  const bizIfscEl = document.getElementById('bizIfsc');
+  const saveBizProfileBtn = document.getElementById('saveBizProfileBtn');
+
+  // Right Live A4 Preview Elements
+  const pvCompanyName = document.getElementById('pvCompanyName');
+  const pvCompanyMeta = document.getElementById('pvCompanyMeta');
+  const pvFooterCompany = document.getElementById('pvFooterCompany');
+  const pvSignatory = document.getElementById('pvSignatory');
+  const pvBankContent = document.getElementById('pvBankContent');
+
   const paperStatusPill = document.getElementById('invPaperStatusPill');
+  const badgeTitleEl = document.getElementById('invDocBadgeTitle');
   const numberLabelEl = document.getElementById('invNumberLabel');
-  const docNumberEl = document.getElementById('invDocNumber');
+  const pvDocNumber = document.getElementById('pvDocNumber');
   const dateLabelEl = document.getElementById('invDateLabel');
-  const docDateEl = document.getElementById('invDocDate');
+  const pvDocDate = document.getElementById('pvDocDate');
   const dueLabelEl = document.getElementById('invDueLabel');
-  const dueDateEl = document.getElementById('invDueDate');
-  const gstinRowEl = document.getElementById('invGstinRow');
-  const gstinValEl = document.getElementById('invGstinVal');
-  const billToHeadingEl = document.getElementById('invBillToHeading');
-  const footerDocNoteEl = document.getElementById('invFooterDocNote');
+  const pvDueDate = document.getElementById('pvDueDate');
+  const pvBizGstinRow = document.getElementById('pvBizGstinRow');
+  const pvBizGstin = document.getElementById('pvBizGstin');
+  const pvPlaceSupplyRow = document.getElementById('pvPlaceSupplyRow');
+  const pvPlaceSupply = document.getElementById('pvPlaceSupply');
 
-  const clientNameEl = document.getElementById('invClientName');
-  const clientAttnEl = document.getElementById('invClientAttn');
-  const clientAddressEl = document.getElementById('invClientAddress');
-  const clientPhoneEl = document.getElementById('invClientPhone');
-  const clientEmailEl = document.getElementById('invClientEmail');
-  const projectTitleEl = document.getElementById('invProjectTitle');
-  const paymentModeEl = document.getElementById('invPaymentMode');
-  const paymentTermsEl = document.getElementById('invPaymentTerms');
+  const billToHeadingEl = document.getElementById('invBillToHeading');
+  const pvClientName = document.getElementById('pvClientName');
+  const pvClientAttn = document.getElementById('pvClientAttn');
+  const pvClientAddress = document.getElementById('pvClientAddress');
+  const pvClientPhoneRow = document.getElementById('pvClientPhoneRow');
+  const pvClientPhone = document.getElementById('pvClientPhone');
+  const pvClientEmailRow = document.getElementById('pvClientEmailRow');
+  const pvClientEmail = document.getElementById('pvClientEmail');
+  const pvClientGstinRow = document.getElementById('pvClientGstinRow');
+  const pvClientGstin = document.getElementById('pvClientGstin');
+  const pvProjectTitle = document.getElementById('pvProjectTitle');
+  const pvPaymentMode = document.getElementById('pvPaymentMode');
+  const pvPaymentTerms = document.getElementById('pvPaymentTerms');
+  const footerDocNoteEl = document.getElementById('invFooterDocNote');
 
   const subtotalEl = document.getElementById('invSubtotalVal');
   const discountRowEl = document.getElementById('invDiscountRow');
-  const discountPctLabelEl = document.getElementById('invDiscountPctLabel');
+  const discountRowLabelEl = document.getElementById('invDiscountRowLabel');
   const discountValEl = document.getElementById('invDiscountVal');
   const taxableRowEl = document.getElementById('invTaxableRow');
   const taxableValEl = document.getElementById('invTaxableVal');
-  const taxSummaryRowEl = document.getElementById('invTaxSummaryRow');
-  const taxEl = document.getElementById('invTaxVal');
+  const cgstRowEl = document.getElementById('invCgstRow');
+  const cgstValEl = document.getElementById('invCgstVal');
+  const sgstRowEl = document.getElementById('invSgstRow');
+  const sgstValEl = document.getElementById('invSgstVal');
+  const igstRowEl = document.getElementById('invIgstRow');
+  const igstValEl = document.getElementById('invIgstVal');
   const grandTotalLabelEl = document.getElementById('invGrandTotalLabel');
   const grandTotalEl = document.getElementById('invGrandTotalVal');
   const advanceRowEl = document.getElementById('invAdvanceRow');
@@ -1777,8 +1860,6 @@ function initInvoiceGenerator() {
   const wordsEl = document.getElementById('invAmountInWords');
   const savedTableBody = document.getElementById('savedInvoicesTableBody');
 
-  if (!itemsContainer) return;
-
   const DOC_TYPE_META = {
     ESTIMATE: {
       badge: 'ESTIMATE',
@@ -1786,12 +1867,13 @@ function initInvoiceGenerator() {
       numberLabel: 'Estimate #:',
       dateLabel: 'Estimate Date:',
       dueLabel: 'Valid Until:',
-      billHeading: 'Prepared For (Client Details)',
+      dueInputLabel: 'Valid Until',
+      billHeading: 'Prepared For',
       totalLabel: 'Estimated Total:',
       footerNote: 'This is an estimate valid for 7 days. Final invoice will be issued upon project confirmation.',
       defaultTerms: 'Valid for 7 days • 50% Advance to Start',
-      defaultStatus: 'ESTIMATE',
-      defaultTax: false
+      defaultStatus: 'DRAFT',
+      defaultTaxMode: 'NONE'
     },
     PROFORMA: {
       badge: 'PROFORMA INVOICE',
@@ -1799,12 +1881,13 @@ function initInvoiceGenerator() {
       numberLabel: 'Proforma #:',
       dateLabel: 'Issue Date:',
       dueLabel: 'Due Date:',
-      billHeading: 'Billed To (Client Details)',
+      dueInputLabel: 'Due Date',
+      billHeading: 'Billed To',
       totalLabel: 'Proforma Total:',
-      footerNote: 'Proforma invoice for advance initiation. Final invoice will follow upon payment.',
+      footerNote: 'Proforma invoice for advance initiation. Tax invoice will follow upon payment.',
       defaultTerms: '50% Advance Payment • Net 7 Days',
       defaultStatus: 'UNPAID',
-      defaultTax: false
+      defaultTaxMode: 'NONE'
     },
     INVOICE: {
       badge: 'INVOICE',
@@ -1812,12 +1895,13 @@ function initInvoiceGenerator() {
       numberLabel: 'Invoice #:',
       dateLabel: 'Invoice Date:',
       dueLabel: 'Due Date:',
-      billHeading: 'Billed To (Client Details)',
+      dueInputLabel: 'Due Date',
+      billHeading: 'Billed To',
       totalLabel: 'Grand Total:',
-      footerNote: 'Thank you for your business! Please share payment screenshot on +91 9316954389.',
+      footerNote: 'Thank you for your business! Please share payment screenshot after transfer.',
       defaultTerms: 'Net 7 Days from invoice date',
       defaultStatus: 'UNPAID',
-      defaultTax: false
+      defaultTaxMode: 'NONE'
     },
     TAX_INVOICE: {
       badge: 'TAX INVOICE',
@@ -1825,128 +1909,309 @@ function initInvoiceGenerator() {
       numberLabel: 'Tax Invoice #:',
       dateLabel: 'Invoice Date:',
       dueLabel: 'Due Date:',
-      billHeading: 'Billed To (Client Details)',
+      dueInputLabel: 'Due Date',
+      billHeading: 'Billed To',
       totalLabel: 'Grand Total:',
-      footerNote: 'Tax invoice issued under GST. For billing support contact +91 9316954389.',
+      footerNote: 'Tax invoice issued under GST. Subject to Ahmedabad jurisdiction.',
       defaultTerms: 'Net 7 Days from invoice date',
       defaultStatus: 'UNPAID',
-      defaultTax: true
+      defaultTaxMode: 'CGST_SGST'
     }
   };
 
   let activeEditingDocId = null;
-
-  populateInvoiceServicePicker();
-  populateInvoiceCrmPicker();
+  let editorItems = [];
 
   function generateNextDocNumber(docType) {
     const meta = DOC_TYPE_META[docType] || DOC_TYPE_META.ESTIMATE;
     const year = new Date().getFullYear();
-    const count = getInvoicesData().filter(d => d.docType === docType).length + 1;
-    return `${meta.prefix}-${year}-${String(count).padStart(3, '0')}`;
-  }
-
-  function applyTaxVisibility() {
-    const taxOn = Boolean(includeTaxToggle && includeTaxToggle.checked);
-    document.querySelectorAll('.inv-tax-col').forEach(el => {
-      el.style.display = taxOn ? '' : 'none';
+    const prefix = `${meta.prefix}-${year}-`;
+    let maxSeq = 0;
+    getInvoicesData().forEach(doc => {
+      if (doc.docNumber && doc.docNumber.startsWith(prefix)) {
+        const num = parseInt(doc.docNumber.slice(prefix.length), 10);
+        if (!Number.isNaN(num) && num > maxSeq) maxSeq = num;
+      }
     });
-    if (gstinRowEl) gstinRowEl.style.display = taxOn ? '' : 'none';
-    if (taxSummaryRowEl) taxSummaryRowEl.style.display = taxOn ? 'flex' : 'none';
+    return `${prefix}${String(maxSeq + 1).padStart(3, '0')}`;
   }
 
-  function syncStatusPill() {
-    if (!paperStatusPill || !statusSelect) return;
-    const st = statusSelect.value;
-    const labels = {
-      ESTIMATE: 'ESTIMATE',
-      UNPAID: 'UNPAID',
-      PARTIAL: 'PARTIAL PAID',
-      PAID: 'PAID'
+  function loadBusinessProfileToForm() {
+    const biz = getBusinessProfile();
+    if (bizCompanyEl) bizCompanyEl.value = biz.companyName || '';
+    if (bizSignatoryEl) bizSignatoryEl.value = biz.signatory || biz.founder || '';
+    if (bizAddressEl) bizAddressEl.value = biz.address || '';
+    if (bizPhoneEl) bizPhoneEl.value = biz.phone || '';
+    if (bizEmailEl) bizEmailEl.value = biz.email || '';
+    if (bizGstinEl) bizGstinEl.value = biz.gstin || '';
+    if (bizUpiEl) bizUpiEl.value = biz.upiId || '';
+    if (bizBankEl) bizBankEl.value = biz.bankName || '';
+    if (bizAccEl) bizAccEl.value = biz.accountNo || '';
+    if (bizIfscEl) bizIfscEl.value = biz.ifsc || '';
+  }
+
+  function readBusinessProfileFromForm() {
+    const base = getBusinessProfile();
+    return {
+      ...base,
+      companyName: (bizCompanyEl ? bizCompanyEl.value.trim() : '') || 'The Digital Marketings',
+      signatory: (bizSignatoryEl ? bizSignatoryEl.value.trim() : '') || 'Sabir Ajmeri',
+      address: (bizAddressEl ? bizAddressEl.value.trim() : '') || 'Ahmedabad HQ, Gujarat, India',
+      phone: (bizPhoneEl ? bizPhoneEl.value.trim() : '') || '+91 9316954389',
+      email: (bizEmailEl ? bizEmailEl.value.trim() : '') || 'infothedigitalmarketings@gmail.com',
+      gstin: bizGstinEl ? bizGstinEl.value.trim().toUpperCase() : '',
+      upiId: bizUpiEl ? bizUpiEl.value.trim() : '',
+      bankName: bizBankEl ? bizBankEl.value.trim() : '',
+      accountNo: bizAccEl ? bizAccEl.value.trim() : '',
+      ifsc: bizIfscEl ? bizIfscEl.value.trim().toUpperCase() : ''
     };
-    paperStatusPill.textContent = labels[st] || st;
-    paperStatusPill.className = 'inv-paper-status-pill';
-    if (st === 'PAID') paperStatusPill.classList.add('paid');
-    else if (st === 'UNPAID') paperStatusPill.classList.add('unpaid');
-    else if (st === 'ESTIMATE') paperStatusPill.classList.add('estimate');
   }
 
-  function applyDocTypeUI(docType, resetNumberAndTax = true) {
+  function renderBusinessPreview() {
+    const biz = readBusinessProfileFromForm();
+    if (pvCompanyName) pvCompanyName.textContent = biz.companyName;
+    if (pvFooterCompany) pvFooterCompany.textContent = biz.companyName;
+    if (pvSignatory) pvSignatory.textContent = biz.signatory;
+    if (pvCompanyMeta) {
+      pvCompanyMeta.innerHTML = `${escapeHtml(biz.address)}<br>Phone: ${escapeHtml(biz.phone)} • Email: ${escapeHtml(biz.email)}<br>Website: ${escapeHtml(biz.website || 'thedigitalmarketings.com')}`;
+    }
+
+    const taxMode = taxModeSelect ? taxModeSelect.value : 'NONE';
+    if (pvBizGstinRow) {
+      if (taxMode !== 'NONE' && biz.gstin) {
+        pvBizGstinRow.style.display = '';
+        if (pvBizGstin) pvBizGstin.textContent = biz.gstin;
+      } else {
+        pvBizGstinRow.style.display = 'none';
+      }
+    }
+
+    if (pvBankContent) {
+      const lines = [];
+      lines.push(`<div><strong>Account Name:</strong> ${escapeHtml(biz.accountName || biz.companyName)}</div>`);
+      if (biz.bankName) lines.push(`<div><strong>Bank Name:</strong> ${escapeHtml(biz.bankName)}</div>`);
+      if (biz.accountNo) lines.push(`<div><strong>Account No:</strong> ${escapeHtml(biz.accountNo)}</div>`);
+      if (biz.ifsc) lines.push(`<div><strong>IFSC Code:</strong> ${escapeHtml(biz.ifsc)}</div>`);
+      if (biz.upiId) lines.push(`<div><strong>UPI ID:</strong> ${escapeHtml(biz.upiId)}</div>`);
+      lines.push(`<div style="margin-top: 8px; font-size: 0.74rem; color: #64748B;">* Please share payment screenshot to ${escapeHtml(biz.phone)} after transfer.</div>`);
+      pvBankContent.innerHTML = lines.join('');
+    }
+  }
+
+  function renderEditorItemsList() {
+    const taxMode = taxModeSelect ? taxModeSelect.value : 'NONE';
+    const taxOn = taxMode !== 'NONE';
+    editorItemsList.innerHTML = editorItems.map((item, idx) => `
+      <div class="inv-editor-item-row" data-idx="${idx}">
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <input type="text" class="admin-input ed-item-desc" placeholder="Service description..." value="${escapeHtml(item.desc)}" style="flex: 1;">
+          <button type="button" class="inv-btn-remove-row ed-item-del" title="Remove Item">✕</button>
+        </div>
+        <div class="${taxOn ? 'form-grid-4' : 'form-grid-2'}" style="gap: 8px;">
+          ${taxOn ? `
+          <div class="admin-form-group" style="margin-bottom:0;">
+            <label class="admin-label" style="font-size:0.7rem;">SAC</label>
+            <input type="text" class="admin-input ed-item-sac" value="${escapeHtml(item.sac || '998361')}">
+          </div>` : ''}
+          <div class="admin-form-group" style="margin-bottom:0;">
+            <label class="admin-label" style="font-size:0.7rem;">Qty</label>
+            <input type="number" class="admin-input ed-item-qty" min="1" step="1" value="${Number(item.qty || 1)}">
+          </div>
+          <div class="admin-form-group" style="margin-bottom:0;">
+            <label class="admin-label" style="font-size:0.7rem;">Rate</label>
+            <input type="number" class="admin-input ed-item-rate" min="0" step="100" value="${Number(item.rate || 0)}">
+          </div>
+          ${taxOn ? `
+          <div class="admin-form-group" style="margin-bottom:0;">
+            <label class="admin-label" style="font-size:0.7rem;">GST %</label>
+            <input type="number" class="admin-input ed-item-tax" min="0" max="50" step="1" value="${Number(item.tax ?? 18)}">
+          </div>` : ''}
+        </div>
+      </div>
+    `).join('');
+
+    editorItemsList.querySelectorAll('.inv-editor-item-row').forEach(row => {
+      const idx = Number(row.getAttribute('data-idx'));
+      row.querySelector('.ed-item-desc').addEventListener('input', (e) => {
+        editorItems[idx].desc = e.target.value;
+        renderPreviewAndTotals();
+      });
+      row.querySelector('.ed-item-qty').addEventListener('input', (e) => {
+        editorItems[idx].qty = Math.max(1, parseFloat(e.target.value) || 1);
+        renderPreviewAndTotals();
+      });
+      row.querySelector('.ed-item-rate').addEventListener('input', (e) => {
+        editorItems[idx].rate = Math.max(0, parseFloat(e.target.value) || 0);
+        renderPreviewAndTotals();
+      });
+      const sacInp = row.querySelector('.ed-item-sac');
+      if (sacInp) {
+        sacInp.addEventListener('input', (e) => {
+          editorItems[idx].sac = e.target.value;
+          renderPreviewAndTotals();
+        });
+      }
+      const taxInp = row.querySelector('.ed-item-tax');
+      if (taxInp) {
+        taxInp.addEventListener('input', (e) => {
+          editorItems[idx].tax = Math.max(0, parseFloat(e.target.value) || 0);
+          renderPreviewAndTotals();
+        });
+      }
+      row.querySelector('.ed-item-del').addEventListener('click', () => {
+        if (editorItems.length <= 1) {
+          showAdminToast('Kam se kam 1 service item hona zaroori hai.', true);
+          return;
+        }
+        editorItems.splice(idx, 1);
+        renderEditorItemsList();
+        renderPreviewAndTotals();
+      });
+    });
+  }
+
+  function renderPreviewAndTotals() {
+    const docType = docTypeSelect ? docTypeSelect.value : 'ESTIMATE';
     const meta = DOC_TYPE_META[docType] || DOC_TYPE_META.ESTIMATE;
+    const taxMode = taxModeSelect ? taxModeSelect.value : 'NONE';
+    const taxOn = taxMode !== 'NONE';
+    const currency = currencySelect ? currencySelect.value : '₹';
+
+    // Show/hide client GST inputs
+    if (clientGstFields) clientGstFields.style.display = taxOn ? '' : 'none';
+    if (pvPlaceSupplyRow) pvPlaceSupplyRow.style.display = taxOn ? '' : 'none';
+    if (pvPlaceSupply && placeSupplyInput) pvPlaceSupply.textContent = placeSupplyInput.value.trim() || 'Gujarat (24)';
+
+    // Header meta
     if (badgeTitleEl) badgeTitleEl.textContent = meta.badge;
     if (numberLabelEl) numberLabelEl.textContent = meta.numberLabel;
     if (dateLabelEl) dateLabelEl.textContent = meta.dateLabel;
     if (dueLabelEl) dueLabelEl.textContent = meta.dueLabel;
+    if (dueInputLabel) dueInputLabel.textContent = meta.dueInputLabel;
     if (billToHeadingEl) billToHeadingEl.textContent = meta.billHeading;
     if (grandTotalLabelEl) grandTotalLabelEl.textContent = meta.totalLabel;
     if (footerDocNoteEl) footerDocNoteEl.textContent = meta.footerNote;
 
-    if (resetNumberAndTax) {
-      if (docNumberEl) docNumberEl.textContent = generateNextDocNumber(docType);
-      if (paymentTermsEl) paymentTermsEl.textContent = meta.defaultTerms;
-      if (statusSelect) statusSelect.value = meta.defaultStatus;
-      if (includeTaxToggle) includeTaxToggle.checked = meta.defaultTax;
+    if (pvDocNumber && docNumberInput) pvDocNumber.textContent = docNumberInput.value.trim() || meta.prefix;
+    if (pvDocDate && docDateInput) pvDocDate.textContent = formatInvoiceDate(docDateInput.value);
+    if (pvDueDate && dueDateInput) pvDueDate.textContent = formatInvoiceDate(dueDateInput.value);
+
+    // Status pill (avoid duplicating ESTIMATE)
+    const st = statusSelect ? statusSelect.value : 'DRAFT';
+    if (paperStatusPill) {
+      if (docType === 'ESTIMATE' && (st === 'DRAFT' || st === 'SENT')) {
+        paperStatusPill.style.display = 'none';
+      } else {
+        const labels = { DRAFT: 'DRAFT', SENT: 'SENT', UNPAID: 'UNPAID', PARTIAL: 'PARTIAL PAID', PAID: 'PAID' };
+        paperStatusPill.style.display = 'inline-block';
+        paperStatusPill.textContent = labels[st] || st;
+        paperStatusPill.className = 'inv-paper-status-pill';
+        if (st === 'PAID') paperStatusPill.classList.add('paid');
+        else if (st === 'UNPAID') paperStatusPill.classList.add('unpaid');
+        else if (st === 'DRAFT' || st === 'SENT') paperStatusPill.classList.add('estimate');
+      }
     }
 
-    syncStatusPill();
-    applyTaxVisibility();
-    calculateTotals();
-  }
+    // Client preview
+    const cName = clientNameInput ? clientNameInput.value.trim() : '';
+    const cAttn = clientAttnInput ? clientAttnInput.value.trim() : '';
+    const cAddr = clientAddressInput ? clientAddressInput.value.trim() : '';
+    const cPhone = clientPhoneInput ? clientPhoneInput.value.trim() : '';
+    const cEmail = clientEmailInput ? clientEmailInput.value.trim() : '';
+    const cGstin = clientGstinInput ? clientGstinInput.value.trim().toUpperCase() : '';
 
-  function calculateTotals() {
-    let subtotal = 0;
-    let rawTaxTotal = 0;
-    const currency = currencySelect ? currencySelect.value : '₹';
-    const discountPct = Math.max(0, Math.min(100, parseFloat(discountInput ? discountInput.value : 0) || 0));
+    if (pvClientName) pvClientName.textContent = cName || 'Client / Business Name';
+    if (pvClientAttn) { pvClientAttn.style.display = cAttn ? '' : 'none'; pvClientAttn.textContent = cAttn ? `Attn: ${cAttn}` : ''; }
+    if (pvClientAddress) { pvClientAddress.style.display = cAddr ? '' : 'none'; pvClientAddress.textContent = cAddr; }
+    if (pvClientPhoneRow) { pvClientPhoneRow.style.display = cPhone ? '' : 'none'; if (pvClientPhone) pvClientPhone.textContent = cPhone; }
+    if (pvClientEmailRow) { pvClientEmailRow.style.display = cEmail ? '' : 'none'; if (pvClientEmail) pvClientEmail.textContent = cEmail; }
+    if (pvClientGstinRow) { pvClientGstinRow.style.display = (taxOn && cGstin) ? '' : 'none'; if (pvClientGstin) pvClientGstin.textContent = cGstin; }
+
+    if (pvProjectTitle && projectTitleInput) pvProjectTitle.textContent = projectTitleInput.value.trim();
+    if (pvPaymentMode && paymentModeInput) pvPaymentMode.textContent = paymentModeInput.value.trim();
+    if (pvPaymentTerms && paymentTermsInput) pvPaymentTerms.textContent = paymentTermsInput.value.trim();
+
+    renderBusinessPreview();
+
+    // Calculations
+    const fmt = (n) => `${currency} ${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const discountType = discountTypeSelect ? discountTypeSelect.value : 'PERCENT';
+    const rawDiscountVal = Math.max(0, parseFloat(discountValueInput ? discountValueInput.value : 0) || 0);
     const advancePaid = Math.max(0, parseFloat(advanceInput ? advanceInput.value : 0) || 0);
-    const taxEnabled = Boolean(includeTaxToggle && includeTaxToggle.checked);
 
-    const rows = itemsContainer.querySelectorAll('tr.inv-item-row');
-    const items = [];
-    rows.forEach(row => {
-      const descEl = row.querySelector('.inv-item-desc');
-      const qtyInput = row.querySelector('.inv-item-qty');
-      const rateInput = row.querySelector('.inv-item-rate');
-      const taxInput = row.querySelector('.inv-item-tax');
-      const totalCol = row.querySelector('.inv-item-total');
-
-      const desc = descEl ? descEl.textContent.trim() : 'Service';
-      const qty = Math.max(1, parseFloat(qtyInput ? qtyInput.value : 1) || 1);
-      const rate = Math.max(0, parseFloat(rateInput ? rateInput.value : 0) || 0);
-      const taxRate = taxEnabled ? Math.max(0, parseFloat(taxInput ? taxInput.value : 0) || 0) : 0;
-
-      const lineNet = qty * rate;
-      const discountedLineNet = lineNet * (1 - discountPct / 100);
-      const lineTax = discountedLineNet * (taxRate / 100);
-
-      subtotal += lineNet;
-      rawTaxTotal += lineTax;
-
-      items.push({ desc, qty, rate, tax: parseFloat(taxInput ? taxInput.value : 0) || 0, lineNet });
-
-      if (totalCol) {
-        totalCol.textContent = `${currency} ${lineNet.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      }
+    let subtotal = 0;
+    editorItems.forEach(it => {
+      subtotal += (Number(it.qty || 1) * Number(it.rate || 0));
     });
 
-    const discountAmount = subtotal * (discountPct / 100);
+    let discountAmount = 0;
+    if (discountType === 'PERCENT') {
+      const pct = Math.min(100, rawDiscountVal);
+      discountAmount = subtotal * (pct / 100);
+    } else {
+      discountAmount = Math.min(subtotal, rawDiscountVal);
+    }
+    const discountRatio = subtotal > 0 ? (discountAmount / subtotal) : 0;
     const taxableTotal = Math.max(0, subtotal - discountAmount);
-    const totalTax = taxEnabled ? rawTaxTotal : 0;
-    const grandTotal = taxableTotal + totalTax;
+
+    let totalTax = 0;
+    const previewRowsHtml = editorItems.map(it => {
+      const qty = Number(it.qty || 1);
+      const rate = Number(it.rate || 0);
+      const lineNet = qty * rate;
+      const lineTaxable = lineNet * (1 - discountRatio);
+      const taxPct = taxOn ? Number(it.tax ?? 18) : 0;
+      const lineTax = lineTaxable * (taxPct / 100);
+      totalTax += lineTax;
+
+      if (taxOn) {
+        return `
+          <tr class="inv-item-row">
+            <td>${escapeHtml(it.desc || 'Service')}</td>
+            <td style="text-align: center;">${escapeHtml(it.sac || '998361')}</td>
+            <td style="text-align: center;">${qty}</td>
+            <td style="text-align: right;">${fmt(rate)}</td>
+            <td style="text-align: center;">${taxPct}%</td>
+            <td class="inv-item-total" style="text-align: right;">${fmt(lineNet)}</td>
+          </tr>
+        `;
+      }
+      return `
+        <tr class="inv-item-row">
+          <td>${escapeHtml(it.desc || 'Service')}</td>
+          <td style="text-align: center;">${qty}</td>
+          <td style="text-align: right;">${fmt(rate)}</td>
+          <td class="inv-item-total" style="text-align: right;">${fmt(lineNet)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    if (pvItemsHeaderRow) {
+      pvItemsHeaderRow.innerHTML = taxOn
+        ? `<th style="width:42%;">Service Description</th><th style="width:12%;text-align:center;">SAC</th><th style="width:8%;text-align:center;">Qty</th><th style="width:14%;text-align:right;">Rate</th><th style="width:10%;text-align:center;">GST %</th><th style="width:14%;text-align:right;">Amount</th>`
+        : `<th style="width:54%;">Service Description</th><th style="width:10%;text-align:center;">Qty</th><th style="width:18%;text-align:right;">Rate</th><th style="width:18%;text-align:right;">Amount</th>`;
+    }
+    pvItemsTableBody.innerHTML = previewRowsHtml;
+
+    const grandTotal = taxableTotal + (taxOn ? totalTax : 0);
     const balanceDue = Math.max(0, grandTotal - advancePaid);
 
-    const fmt = (n) => `${currency} ${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
     if (subtotalEl) subtotalEl.textContent = fmt(subtotal);
-    if (discountRowEl) discountRowEl.style.display = discountPct > 0 ? 'flex' : 'none';
-    if (discountPctLabelEl) discountPctLabelEl.textContent = String(discountPct);
+    if (discountRowEl) discountRowEl.style.display = discountAmount > 0 ? 'flex' : 'none';
+    if (discountRowLabelEl) {
+      discountRowLabelEl.textContent = discountType === 'PERCENT' ? `Discount (${Math.min(100, rawDiscountVal)}%):` : 'Discount (Flat):';
+    }
     if (discountValEl) discountValEl.textContent = `- ${fmt(discountAmount)}`;
 
-    if (taxableRowEl) taxableRowEl.style.display = (taxEnabled && discountPct > 0) ? 'flex' : 'none';
+    if (taxableRowEl) taxableRowEl.style.display = (taxOn && discountAmount > 0) ? 'flex' : 'none';
     if (taxableValEl) taxableValEl.textContent = fmt(taxableTotal);
 
-    if (taxSummaryRowEl) taxSummaryRowEl.style.display = taxEnabled ? 'flex' : 'none';
-    if (taxEl) taxEl.textContent = fmt(totalTax);
+    if (cgstRowEl) cgstRowEl.style.display = taxMode === 'CGST_SGST' ? 'flex' : 'none';
+    if (sgstRowEl) sgstRowEl.style.display = taxMode === 'CGST_SGST' ? 'flex' : 'none';
+    if (igstRowEl) igstRowEl.style.display = taxMode === 'IGST' ? 'flex' : 'none';
+    if (cgstValEl) cgstValEl.textContent = fmt(totalTax / 2);
+    if (sgstValEl) sgstValEl.textContent = fmt(totalTax / 2);
+    if (igstValEl) igstValEl.textContent = fmt(totalTax);
 
     if (grandTotalEl) grandTotalEl.textContent = fmt(grandTotal);
 
@@ -1956,91 +2221,75 @@ function initInvoiceGenerator() {
     if (balanceValEl) balanceValEl.textContent = fmt(balanceDue);
 
     const wordsTarget = advancePaid > 0 ? balanceDue : grandTotal;
-    if (wordsEl) {
-      wordsEl.textContent = `${numberToWords(Math.round(wordsTarget))} Only (${currency})`;
+    if (wordsEl) wordsEl.textContent = numberToWords(Math.round(wordsTarget), currency);
+
+    return {
+      subtotal, discountType, discountValue: rawDiscountVal, discountAmount,
+      taxMode, taxableTotal, totalTax, grandTotal, advancePaid, balanceDue, currency
+    };
+  }
+
+  function applyDocTypeChange(docType, resetDefaults = true) {
+    const meta = DOC_TYPE_META[docType] || DOC_TYPE_META.ESTIMATE;
+    if (resetDefaults) {
+      if (docNumberInput) docNumberInput.value = generateNextDocNumber(docType);
+      if (paymentTermsInput) paymentTermsInput.value = meta.defaultTerms;
+      if (statusSelect) statusSelect.value = meta.defaultStatus;
+      if (taxModeSelect) taxModeSelect.value = meta.defaultTaxMode;
     }
-
-    return { subtotal, discountPct, discountAmount, taxableTotal, totalTax, grandTotal, advancePaid, balanceDue, currency, taxEnabled, items };
+    renderEditorItemsList();
+    renderPreviewAndTotals();
   }
 
-  function createItemRow(desc = 'Website SEO (Search Engine Optimization)', qty = 1, rate = 4999, tax = 18) {
-    const currency = currencySelect ? currencySelect.value : '₹';
-    const taxOn = Boolean(includeTaxToggle && includeTaxToggle.checked);
-    const tr = document.createElement('tr');
-    tr.className = 'inv-item-row';
-    tr.innerHTML = `
-      <td>
-        <div class="inv-table-input inv-item-desc" contenteditable="true" role="textbox" spellcheck="false">${escapeHtml(desc)}</div>
-      </td>
-      <td style="width: 70px; text-align: center;">
-        <input type="number" class="inv-table-input inv-item-qty" value="${qty}" min="1" step="1">
-      </td>
-      <td style="width: 120px; text-align: right;">
-        <input type="number" class="inv-table-input inv-item-rate" value="${rate}" min="0" step="100">
-      </td>
-      <td class="inv-tax-col" style="width: 80px; text-align: center; ${taxOn ? '' : 'display: none;'}">
-        <input type="number" class="inv-table-input inv-item-tax" value="${tax}" min="0" step="1">
-      </td>
-      <td class="inv-item-total" style="width: 130px; text-align: right;">
-        ${currency} ${(qty * rate).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-      </td>
-      <td style="width: 36px; text-align: center;" class="no-print">
-        <button type="button" class="inv-btn-remove-row" title="Remove Item">✕</button>
-      </td>
-    `;
+  function resetToNewBlankDocument(docType = 'ESTIMATE') {
+    activeEditingDocId = null;
+    if (docTypeSelect) docTypeSelect.value = docType;
+    if (crmClientSelect) crmClientSelect.value = '';
+    if (clientNameInput) clientNameInput.value = '';
+    if (clientAttnInput) clientAttnInput.value = '';
+    if (clientPhoneInput) clientPhoneInput.value = '';
+    if (clientEmailInput) clientEmailInput.value = '';
+    if (clientAddressInput) clientAddressInput.value = '';
+    if (clientGstinInput) clientGstinInput.value = '';
+    if (discountValueInput) discountValueInput.value = '0';
+    if (advanceInput) advanceInput.value = '0';
 
-    tr.querySelectorAll('input').forEach(inp => {
-      inp.addEventListener('input', () => {
-        inp.setAttribute('value', inp.value);
-        calculateTotals();
-      });
-    });
-
-    const descDiv = tr.querySelector('.inv-item-desc');
-    if (descDiv) descDiv.addEventListener('input', calculateTotals);
-
-    tr.querySelector('.inv-btn-remove-row').addEventListener('click', () => {
-      if (itemsContainer.querySelectorAll('tr.inv-item-row').length > 1) {
-        tr.remove();
-        calculateTotals();
-      } else {
-        showAdminToast('Kam se kam 1 service item hona zaroori hai.', true);
-      }
-    });
-
-    return tr;
-  }
-
-  function setTodayDates() {
     const today = new Date();
     const due = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
-    if (docDateEl) docDateEl.textContent = formatInvoiceDate(today);
-    if (dueDateEl) dueDateEl.textContent = formatInvoiceDate(due);
+    if (docDateInput) docDateInput.value = toInputDateStr(today);
+    if (dueDateInput) dueDateInput.value = toInputDateStr(due);
+
+    const latestCfg = getSiteConfig();
+    const seoPrice = (latestCfg.services.find(s => s.id === 'seo') || {}).price || 4999;
+    editorItems = [{ desc: 'Website SEO (Search Engine Optimization)', sac: '998361', qty: 1, rate: seoPrice, tax: 18 }];
+    applyDocTypeChange(docType, true);
   }
 
   function getCurrentDocSnapshot() {
-    const calc = calculateTotals();
+    const calc = renderPreviewAndTotals();
     return {
       id: activeEditingDocId || ('DOC-' + Date.now()),
       docType: docTypeSelect ? docTypeSelect.value : 'ESTIMATE',
-      docNumber: docNumberEl ? docNumberEl.textContent.trim() : '',
-      docDate: docDateEl ? docDateEl.textContent.trim() : '',
-      dueDate: dueDateEl ? dueDateEl.textContent.trim() : '',
-      gstin: gstinValEl ? gstinValEl.textContent.trim() : '',
-      clientName: clientNameEl ? clientNameEl.textContent.trim() : '',
-      clientAttn: clientAttnEl ? clientAttnEl.textContent.trim() : '',
-      clientAddress: clientAddressEl ? clientAddressEl.textContent.trim() : '',
-      clientPhone: clientPhoneEl ? clientPhoneEl.textContent.trim() : '',
-      clientEmail: clientEmailEl ? clientEmailEl.textContent.trim() : '',
-      projectTitle: projectTitleEl ? projectTitleEl.textContent.trim() : '',
-      paymentMode: paymentModeEl ? paymentModeEl.textContent.trim() : '',
-      paymentTerms: paymentTermsEl ? paymentTermsEl.textContent.trim() : '',
+      docNumber: docNumberInput ? docNumberInput.value.trim() : '',
+      docDate: docDateInput ? docDateInput.value : '',
+      dueDate: dueDateInput ? dueDateInput.value : '',
+      paymentStatus: statusSelect ? statusSelect.value : 'DRAFT',
       currency: calc.currency,
-      discountPct: calc.discountPct,
+      clientName: clientNameInput ? clientNameInput.value.trim() : '',
+      clientAttn: clientAttnInput ? clientAttnInput.value.trim() : '',
+      clientPhone: clientPhoneInput ? clientPhoneInput.value.trim() : '',
+      clientEmail: clientEmailInput ? clientEmailInput.value.trim() : '',
+      clientAddress: clientAddressInput ? clientAddressInput.value.trim() : '',
+      clientGstin: clientGstinInput ? clientGstinInput.value.trim().toUpperCase() : '',
+      placeOfSupply: placeSupplyInput ? placeSupplyInput.value.trim() : 'Gujarat (24)',
+      taxMode: calc.taxMode,
+      discountType: calc.discountType,
+      discountValue: calc.discountValue,
       advancePaid: calc.advancePaid,
-      paymentStatus: statusSelect ? statusSelect.value : 'ESTIMATE',
-      includeTax: calc.taxEnabled,
-      items: calc.items,
+      projectTitle: projectTitleInput ? projectTitleInput.value.trim() : '',
+      paymentMode: paymentModeInput ? paymentModeInput.value.trim() : '',
+      paymentTerms: paymentTermsInput ? paymentTermsInput.value.trim() : '',
+      items: editorItems.map(it => ({ ...it })),
       subtotal: calc.subtotal,
       totalTax: calc.totalTax,
       grandTotal: calc.grandTotal,
@@ -2052,34 +2301,34 @@ function initInvoiceGenerator() {
   function loadSnapshotIntoEditor(doc) {
     activeEditingDocId = doc.id || null;
     if (docTypeSelect) docTypeSelect.value = doc.docType || 'ESTIMATE';
+    if (docNumberInput) docNumberInput.value = doc.docNumber || '';
+    if (statusSelect) statusSelect.value = doc.paymentStatus || 'DRAFT';
+    if (docDateInput && /^\d{4}-\d{2}-\d{2}$/.test(doc.docDate || '')) docDateInput.value = doc.docDate;
+    if (dueDateInput && /^\d{4}-\d{2}-\d{2}$/.test(doc.dueDate || '')) dueDateInput.value = doc.dueDate;
     if (currencySelect) currencySelect.value = doc.currency || '₹';
-    if (discountInput) discountInput.value = doc.discountPct ?? 0;
+
+    if (clientNameInput) clientNameInput.value = doc.clientName || '';
+    if (clientAttnInput) clientAttnInput.value = doc.clientAttn || '';
+    if (clientPhoneInput) clientPhoneInput.value = doc.clientPhone || '';
+    if (clientEmailInput) clientEmailInput.value = doc.clientEmail || '';
+    if (clientAddressInput) clientAddressInput.value = doc.clientAddress || '';
+    if (clientGstinInput) clientGstinInput.value = doc.clientGstin || '';
+    if (placeSupplyInput) placeSupplyInput.value = doc.placeOfSupply || 'Gujarat (24)';
+
+    if (taxModeSelect) taxModeSelect.value = doc.taxMode || (doc.includeTax ? 'CGST_SGST' : 'NONE');
+    if (discountTypeSelect) discountTypeSelect.value = doc.discountType || 'PERCENT';
+    if (discountValueInput) discountValueInput.value = doc.discountValue ?? doc.discountPct ?? 0;
     if (advanceInput) advanceInput.value = doc.advancePaid ?? 0;
-    if (statusSelect) statusSelect.value = doc.paymentStatus || 'ESTIMATE';
-    if (includeTaxToggle) includeTaxToggle.checked = Boolean(doc.includeTax);
+    if (projectTitleInput) projectTitleInput.value = doc.projectTitle || '';
+    if (paymentModeInput) paymentModeInput.value = doc.paymentMode || 'UPI / Bank NEFT / IMPS';
+    if (paymentTermsInput) paymentTermsInput.value = doc.paymentTerms || '';
 
-    applyDocTypeUI(doc.docType || 'ESTIMATE', false);
+    editorItems = Array.isArray(doc.items) && doc.items.length
+      ? doc.items.map(it => ({ desc: it.desc || '', sac: it.sac || '998361', qty: Number(it.qty || 1), rate: Number(it.rate || 0), tax: Number(it.tax ?? 18) }))
+      : [{ desc: 'Digital Marketing Service', sac: '998361', qty: 1, rate: 4999, tax: 18 }];
 
-    if (docNumberEl && doc.docNumber) docNumberEl.textContent = doc.docNumber;
-    if (docDateEl && doc.docDate) docDateEl.textContent = doc.docDate;
-    if (dueDateEl && doc.dueDate) dueDateEl.textContent = doc.dueDate;
-    if (gstinValEl && doc.gstin) gstinValEl.textContent = doc.gstin;
-    if (clientNameEl) clientNameEl.textContent = doc.clientName || '';
-    if (clientAttnEl) clientAttnEl.textContent = doc.clientAttn || '';
-    if (clientAddressEl) clientAddressEl.textContent = doc.clientAddress || '';
-    if (clientPhoneEl) clientPhoneEl.textContent = doc.clientPhone || '';
-    if (clientEmailEl) clientEmailEl.textContent = doc.clientEmail || '';
-    if (projectTitleEl) projectTitleEl.textContent = doc.projectTitle || '';
-    if (paymentModeEl) paymentModeEl.textContent = doc.paymentMode || 'Bank NEFT / RTGS / UPI';
-    if (paymentTermsEl) paymentTermsEl.textContent = doc.paymentTerms || '';
-
-    itemsContainer.innerHTML = '';
-    const items = Array.isArray(doc.items) && doc.items.length ? doc.items : [{ desc: 'Digital Marketing Service', qty: 1, rate: 4999, tax: 18 }];
-    items.forEach(it => {
-      itemsContainer.appendChild(createItemRow(it.desc, it.qty, it.rate, it.tax ?? 18));
-    });
-    applyTaxVisibility();
-    calculateTotals();
+    renderEditorItemsList();
+    renderPreviewAndTotals();
   }
 
   function renderSavedInvoicesHistory() {
@@ -2089,7 +2338,7 @@ function initInvoiceGenerator() {
       savedTableBody.innerHTML = `
         <tr>
           <td colspan="5" style="text-align: center; padding: 22px; color: var(--admin-text-muted);">
-            Abhi koi Estimate ya Invoice save nahi hua hai. Upar "💾 Save to History" par click karein.
+            Abhi koi Estimate ya Invoice save nahi hua hai. Upar "💾 Save" par click karein.
           </td>
         </tr>
       `;
@@ -2099,6 +2348,7 @@ function initInvoiceGenerator() {
     savedTableBody.innerHTML = list.map(doc => {
       const meta = DOC_TYPE_META[doc.docType] || DOC_TYPE_META.ESTIMATE;
       const canConvert = doc.docType === 'ESTIMATE' || doc.docType === 'PROFORMA';
+      const isPaid = doc.paymentStatus === 'PAID';
       const cur = doc.currency || '₹';
       return `
         <tr>
@@ -2114,14 +2364,16 @@ function initInvoiceGenerator() {
             ${escapeHtml(cur)}${Number(doc.grandTotal || 0).toLocaleString('en-IN')}
           </td>
           <td>
-            <div style="font-size: 0.8rem; font-weight: 700;">${escapeHtml(doc.paymentStatus || 'ESTIMATE')}</div>
-            <div style="font-size: 0.72rem; color: var(--admin-text-muted);">${escapeHtml(doc.docDate || '')}</div>
+            <div style="font-size: 0.8rem; font-weight: 700;">${escapeHtml(doc.paymentStatus || 'DRAFT')}</div>
+            <div style="font-size: 0.72rem; color: var(--admin-text-muted);">${escapeHtml(formatInvoiceDate(doc.docDate || doc.savedAt))}</div>
           </td>
           <td>
             <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-              <button type="button" class="btn-secondary inv-load-doc-btn" data-id="${escapeHtml(doc.id)}" style="padding: 5px 10px; font-size: 0.76rem;">📂 Open</button>
-              ${canConvert ? `<button type="button" class="btn-outline-cyber inv-convert-doc-btn" data-id="${escapeHtml(doc.id)}" style="padding: 5px 10px; font-size: 0.76rem;">🔄 Convert to Tax Invoice</button>` : ''}
-              <button type="button" class="btn-secondary inv-del-doc-btn" data-id="${escapeHtml(doc.id)}" style="padding: 5px 8px; font-size: 0.76rem; color: #EF4444;">🗑️</button>
+              <button type="button" class="btn-secondary inv-load-doc-btn" data-id="${escapeHtml(doc.id)}" style="padding: 5px 9px; font-size: 0.75rem;">📂 Open</button>
+              <button type="button" class="btn-secondary inv-dup-doc-btn" data-id="${escapeHtml(doc.id)}" style="padding: 5px 9px; font-size: 0.75rem;">📄 Duplicate</button>
+              ${!isPaid ? `<button type="button" class="btn-outline-cyber inv-paid-doc-btn" data-id="${escapeHtml(doc.id)}" style="padding: 5px 9px; font-size: 0.75rem;">✅ Paid</button>` : ''}
+              ${canConvert ? `<button type="button" class="btn-outline-cyber inv-convert-doc-btn" data-id="${escapeHtml(doc.id)}" style="padding: 5px 9px; font-size: 0.75rem;">🔄 To Tax Invoice</button>` : ''}
+              <button type="button" class="btn-secondary inv-del-doc-btn" data-id="${escapeHtml(doc.id)}" style="padding: 5px 8px; font-size: 0.75rem; color: #EF4444;">🗑️</button>
             </div>
           </td>
         </tr>
@@ -2139,6 +2391,41 @@ function initInvoiceGenerator() {
       });
     });
 
+    savedTableBody.querySelectorAll('.inv-dup-doc-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const doc = getInvoicesData().find(d => d.id === btn.getAttribute('data-id'));
+        if (!doc) return;
+        const copy = {
+          ...doc,
+          id: 'DOC-' + Date.now(),
+          docNumber: generateNextDocNumber(doc.docType || 'ESTIMATE'),
+          docDate: toInputDateStr(new Date()),
+          dueDate: toInputDateStr(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)),
+          paymentStatus: doc.docType === 'ESTIMATE' ? 'DRAFT' : 'UNPAID'
+        };
+        loadSnapshotIntoEditor(copy);
+        activeEditingDocId = null;
+        showAdminToast(`📄 Duplicated as ${copy.docNumber}`);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    savedTableBody.querySelectorAll('.inv-paid-doc-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const list = getInvoicesData();
+        const found = list.find(d => d.id === btn.getAttribute('data-id'));
+        if (!found) return;
+        found.paymentStatus = 'PAID';
+        saveInvoicesData(list);
+        if (activeEditingDocId === found.id && statusSelect) {
+          statusSelect.value = 'PAID';
+          renderPreviewAndTotals();
+        }
+        renderSavedInvoicesHistory();
+        showAdminToast(`✅ ${found.docNumber} marked as PAID`);
+      });
+    });
+
     savedTableBody.querySelectorAll('.inv-convert-doc-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const doc = getInvoicesData().find(d => d.id === btn.getAttribute('data-id'));
@@ -2148,15 +2435,15 @@ function initInvoiceGenerator() {
           id: 'DOC-' + Date.now(),
           docType: 'TAX_INVOICE',
           docNumber: generateNextDocNumber('TAX_INVOICE'),
-          docDate: formatInvoiceDate(new Date()),
-          dueDate: formatInvoiceDate(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)),
+          docDate: toInputDateStr(new Date()),
+          dueDate: toInputDateStr(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)),
           paymentStatus: 'UNPAID',
-          includeTax: true,
+          taxMode: 'CGST_SGST',
           paymentTerms: DOC_TYPE_META.TAX_INVOICE.defaultTerms
         };
         loadSnapshotIntoEditor(converted);
         activeEditingDocId = null;
-        showAdminToast(`🔄 Estimate converted to ${converted.docNumber} — review & save!`);
+        showAdminToast(`🔄 Converted to ${converted.docNumber} — Save par click karein!`);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
@@ -2176,76 +2463,89 @@ function initInvoiceGenerator() {
   renderSavedInvoicesFn = renderSavedInvoicesHistory;
 
   function buildShareMessage() {
+    const calc = renderPreviewAndTotals();
     const snap = getCurrentDocSnapshot();
     const meta = DOC_TYPE_META[snap.docType] || DOC_TYPE_META.ESTIMATE;
+    const biz = readBusinessProfileFromForm();
     const cur = snap.currency || '₹';
     const f = (n) => `${cur}${Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
-    const itemLines = snap.items.map((it, i) => `${i + 1}. ${it.desc} (Qty: ${it.qty} × ${f(it.rate)}) = ${f(it.lineNet)}`).join('\n');
+    const itemLines = snap.items.map((it, i) => `${i + 1}. ${it.desc} (Qty: ${it.qty} × ${f(it.rate)}) = ${f(it.qty * it.rate)}`).join('\n');
 
     const lines = [
       `*${meta.badge} — ${snap.docNumber}*`,
-      `*The Digital Marketings* (Ahmedabad HQ)`,
-      `Date: ${snap.docDate} | ${meta.dueLabel.replace(':', '')}: ${snap.dueDate}`,
+      `*${biz.companyName}*`,
+      `Date: ${formatInvoiceDate(snap.docDate)} | ${meta.dueLabel.replace(':', '')}: ${formatInvoiceDate(snap.dueDate)}`,
       ``,
-      `*Client:* ${snap.clientName}${snap.clientAttn ? ` (${snap.clientAttn})` : ''}`,
+      `*Client:* ${snap.clientName || 'Client'}${snap.clientAttn ? ` (${snap.clientAttn})` : ''}`,
       `*Project:* ${snap.projectTitle}`,
       ``,
       `*Services Breakdown:*`,
       itemLines,
       ``,
-      `Subtotal: ${f(snap.subtotal)}`
+      `Subtotal: ${f(calc.subtotal)}`
     ];
 
-    if (snap.discountPct > 0) {
-      lines.push(`Discount (${snap.discountPct}%): -${f(snap.subtotal * (snap.discountPct / 100))}`);
+    if (calc.discountAmount > 0) {
+      lines.push(`Discount: -${f(calc.discountAmount)}`);
     }
-    if (snap.includeTax) {
-      lines.push(`GST / Tax: ${f(snap.totalTax)}`);
+    if (calc.taxMode === 'CGST_SGST') {
+      lines.push(`CGST: ${f(calc.totalTax / 2)}`);
+      lines.push(`SGST: ${f(calc.totalTax / 2)}`);
+    } else if (calc.taxMode === 'IGST') {
+      lines.push(`IGST: ${f(calc.totalTax)}`);
     }
-    lines.push(`*${meta.totalLabel.replace(':', '')}: ${f(snap.grandTotal)}*`);
-    if (snap.advancePaid > 0) {
-      lines.push(`Advance Paid: -${f(snap.advancePaid)}`);
-      lines.push(`*Balance Due: ${f(snap.balanceDue)}*`);
+    lines.push(`*${meta.totalLabel.replace(':', '')}: ${f(calc.grandTotal)}*`);
+    if (calc.advancePaid > 0) {
+      lines.push(`Advance Paid: -${f(calc.advancePaid)}`);
+      lines.push(`*Balance Due: ${f(calc.balanceDue)}*`);
     }
     lines.push(``);
     lines.push(`*Payment Details:*`);
-    lines.push(`UPI ID: 9316954389@paytm / sabirajmeri@okhdfcbank`);
-    lines.push(`Bank: HDFC Bank Ltd | A/C: 50200084729104 | IFSC: HDFC0001234`);
+    if (biz.upiId) lines.push(`UPI ID: ${biz.upiId}`);
+    if (biz.bankName || biz.accountNo) {
+      lines.push(`Bank: ${biz.bankName} | A/C: ${biz.accountNo}${biz.ifsc ? ` | IFSC: ${biz.ifsc}` : ''}`);
+    }
     lines.push(``);
-    lines.push(`For any query, reply here or call +91 9316954389 — Sabir Ajmeri`);
+    lines.push(`For any query, reply here or call ${biz.phone} — ${biz.signatory}`);
 
     return { snap, meta, text: lines.join('\n') };
   }
 
-  // Initial Setup: Default to ESTIMATE with live rates & today's date
+  // Initial Setup
+  populateInvoiceServicePicker();
+  populateInvoiceCrmPicker();
+  loadBusinessProfileToForm();
   const cfg = getSiteConfig();
-  const seoPrice = (cfg.services.find(s => s.id === 'seo') || {}).price || 4999;
-  const metaPrice = (cfg.services.find(s => s.id === 'meta-ads') || {}).price || 2499;
-
   if (currencySelect && cfg.currency) currencySelect.value = cfg.currency;
-  setTodayDates();
-  itemsContainer.innerHTML = '';
-  itemsContainer.appendChild(createItemRow('Website SEO (Search Engine Optimization Sprint)', 1, seoPrice, 18));
-  itemsContainer.appendChild(createItemRow('Meta Ads (FB & Instagram Management)', 1, metaPrice, 18));
-  applyDocTypeUI(docTypeSelect ? docTypeSelect.value : 'ESTIMATE', true);
+  resetToNewBlankDocument('ESTIMATE');
   renderSavedInvoicesHistory();
+
+  // Live Listeners
+  [docNumberInput, statusSelect, docDateInput, dueDateInput, currencySelect,
+   clientNameInput, clientAttnInput, clientPhoneInput, clientEmailInput, clientAddressInput, clientGstinInput, placeSupplyInput,
+   discountTypeSelect, discountValueInput, advanceInput, projectTitleInput, paymentModeInput, paymentTermsInput
+  ].forEach(el => {
+    if (!el) return;
+    const evt = el.tagName === 'SELECT' || el.type === 'date' ? 'change' : 'input';
+    el.addEventListener(evt, renderPreviewAndTotals);
+  });
+
+  [bizCompanyEl, bizSignatoryEl, bizAddressEl, bizPhoneEl, bizEmailEl, bizGstinEl, bizUpiEl, bizBankEl, bizAccEl, bizIfscEl].forEach(el => {
+    if (el) el.addEventListener('input', renderBusinessPreview);
+  });
 
   if (docTypeSelect) {
     docTypeSelect.addEventListener('change', () => {
-      applyDocTypeUI(docTypeSelect.value, true);
+      applyDocTypeChange(docTypeSelect.value, true);
     });
   }
 
-  if (includeTaxToggle) {
-    includeTaxToggle.addEventListener('change', () => {
-      applyTaxVisibility();
-      calculateTotals();
+  if (taxModeSelect) {
+    taxModeSelect.addEventListener('change', () => {
+      renderEditorItemsList();
+      renderPreviewAndTotals();
     });
-  }
-
-  if (statusSelect) {
-    statusSelect.addEventListener('change', syncStatusPill);
   }
 
   if (crmClientSelect) {
@@ -2254,12 +2554,13 @@ function initInvoiceGenerator() {
       if (!leadId) return;
       const lead = getLeadsData().find(l => l.id === leadId);
       if (!lead) return;
-      if (clientNameEl) clientNameEl.textContent = lead.name || '';
-      if (clientAttnEl) clientAttnEl.textContent = lead.website && lead.website !== 'N/A' ? `Website: ${lead.website}` : 'Direct Client';
-      if (clientAddressEl) clientAddressEl.textContent = lead.source ? `Source: ${lead.source}` : 'India';
-      if (clientPhoneEl) clientPhoneEl.textContent = lead.phone || '';
-      if (clientEmailEl) clientEmailEl.textContent = (lead.email && lead.email !== 'N/A' && lead.email !== 'Via Modal Inquire') ? lead.email : '';
-      if (projectTitleEl) projectTitleEl.textContent = lead.service || '360° Digital Marketing Growth';
+      if (clientNameInput) clientNameInput.value = lead.name || '';
+      if (clientAttnInput) clientAttnInput.value = lead.name || '';
+      if (clientPhoneInput) clientPhoneInput.value = lead.phone || '';
+      if (clientEmailInput) clientEmailInput.value = (lead.email && lead.email !== 'N/A' && lead.email !== 'Via Modal Inquire') ? lead.email : '';
+      if (clientAddressInput) clientAddressInput.value = lead.website && lead.website !== 'N/A' ? lead.website : '';
+      if (projectTitleInput) projectTitleInput.value = lead.service || '360° Digital Marketing Growth';
+      renderPreviewAndTotals();
       showAdminToast(`✓ Loaded client details for ${lead.name}`);
     });
   }
@@ -2274,9 +2575,9 @@ function initInvoiceGenerator() {
       if (kind === 'srv') item = latestCfg.services.find(s => s.id === id);
       else if (kind === 'bnd') item = latestCfg.bundles.find(b => b.id === id);
       if (item) {
-        itemsContainer.appendChild(createItemRow(item.name, 1, Number(item.price || 0), 18));
-        applyTaxVisibility();
-        calculateTotals();
+        editorItems.push({ desc: item.name, sac: '998361', qty: 1, rate: Number(item.price || 0), tax: 18 });
+        renderEditorItemsList();
+        renderPreviewAndTotals();
         showAdminToast(`Added "${item.name}" at live rate`);
       }
       servicePicker.value = '';
@@ -2285,29 +2586,27 @@ function initInvoiceGenerator() {
 
   if (addRowBtn) {
     addRowBtn.addEventListener('click', () => {
-      itemsContainer.appendChild(createItemRow('New Digital Marketing Service Item', 1, 2499, 18));
-      applyTaxVisibility();
-      calculateTotals();
+      editorItems.push({ desc: 'Digital Marketing Service', sac: '998361', qty: 1, rate: 2499, tax: 18 });
+      renderEditorItemsList();
+      renderPreviewAndTotals();
     });
   }
 
   if (newDocBtn) {
     newDocBtn.addEventListener('click', () => {
-      activeEditingDocId = null;
-      if (docTypeSelect) docTypeSelect.value = 'ESTIMATE';
-      if (discountInput) discountInput.value = '0';
-      if (advanceInput) advanceInput.value = '0';
-      setTodayDates();
-      itemsContainer.innerHTML = '';
-      itemsContainer.appendChild(createItemRow('Website SEO (Search Engine Optimization Sprint)', 1, seoPrice, 18));
-      applyDocTypeUI('ESTIMATE', true);
-      showAdminToast('🆕 Ready for new Estimate');
+      resetToNewBlankDocument('ESTIMATE');
+      showAdminToast('🆕 Clean new Estimate ready');
     });
   }
 
   if (saveDocBtn) {
     saveDocBtn.addEventListener('click', () => {
       const snap = getCurrentDocSnapshot();
+      if (!snap.clientName) {
+        showAdminToast('Save karne se pehle Client / Company Name dalein.', true);
+        if (clientNameInput) clientNameInput.focus();
+        return;
+      }
       const list = getInvoicesData();
       const idx = list.findIndex(d => d.id === snap.id);
       if (idx >= 0) list[idx] = snap;
@@ -2319,41 +2618,57 @@ function initInvoiceGenerator() {
     });
   }
 
+  if (saveBizProfileBtn) {
+    saveBizProfileBtn.addEventListener('click', async () => {
+      const latest = getSiteConfig();
+      latest.businessProfile = readBusinessProfileFromForm();
+      saveSiteConfigLocal(latest);
+      renderBusinessPreview();
+      if (TDM_DIRECT_SERVER) {
+        await postDirectApi('/api/save-config', latest).catch(() => {});
+        showAdminToast('✅ Business & Bank Profile saved on server!');
+      } else {
+        const ghCfg = getGhSettings();
+        if (ghCfg.token) {
+          ghPutFile('data/site-config.json', JSON.stringify(latest, null, 2) + '\n', 'Update business profile').catch(() => {});
+        }
+        showAdminToast('✅ Business & Bank Profile saved!');
+      }
+    });
+  }
+
   if (sendWaBtn) {
     sendWaBtn.addEventListener('click', () => {
       const { snap, text } = buildShareMessage();
       let digits = (snap.clientPhone || '').replace(/[^0-9]/g, '');
       if (digits.length === 10) digits = '91' + digits;
       if (!digits || digits.length < 10) {
-        showAdminToast('Client ka WhatsApp phone number sahi se dalein (e.g. +91 98250 12345).', true);
+        showAdminToast('Client ka WhatsApp phone number Left Form me dalein.', true);
+        if (clientPhoneInput) clientPhoneInput.focus();
         return;
       }
       window.open(`https://wa.me/${digits}?text=${encodeURIComponent(text)}`, '_blank');
-      showAdminToast(`💬 Opening WhatsApp for ${snap.clientName}`);
+      showAdminToast(`💬 Opening WhatsApp for ${snap.clientName || digits}`);
     });
   }
 
   if (sendEmailBtn) {
     sendEmailBtn.addEventListener('click', () => {
       const { snap, meta, text } = buildShareMessage();
+      const biz = readBusinessProfileFromForm();
       const email = (snap.clientEmail || '').trim();
       if (!email || !email.includes('@')) {
-        showAdminToast('Client ka valid Email address dalein.', true);
+        showAdminToast('Client ka valid Email address Left Form me dalein.', true);
+        if (clientEmailInput) clientEmailInput.focus();
         return;
       }
-      const subject = `${meta.badge} #${snap.docNumber} — The Digital Marketings`;
+      const subject = `${meta.badge} #${snap.docNumber} — ${biz.companyName}`;
       const plainBody = text.replace(/\*/g, '');
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(plainBody).catch(() => {});
-      }
+      if (navigator.clipboard) navigator.clipboard.writeText(plainBody).catch(() => {});
       window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(plainBody)}`;
-      showAdminToast(`✉️ Opening Email client for ${email}`);
+      showAdminToast(`✉️ Opening Email for ${email}`);
     });
   }
-
-  if (currencySelect) currencySelect.addEventListener('change', calculateTotals);
-  if (discountInput) discountInput.addEventListener('input', calculateTotals);
-  if (advanceInput) advanceInput.addEventListener('input', calculateTotals);
 
   if (printBtn) {
     printBtn.addEventListener('click', () => {
@@ -2632,18 +2947,33 @@ function initStorageAndBackup() {
   }
 }
 
-function numberToWords(num) {
-  if (num === 0) return 'Zero';
+function numberToWords(num, currency = '₹') {
+  const codeMap = { '₹': 'INR', '$': 'USD', 'AED': 'AED', '€': 'EUR', '£': 'GBP' };
+  const label = codeMap[currency] || currency;
+  if (num === 0) return `${label} Zero Only`;
   const a = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
   const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
 
-  function inWords(n) {
+  function underThousand(n) {
     if (n < 20) return a[n];
     if (n < 100) return b[Math.floor(n / 10)] + (n % 10 !== 0 ? ' ' + a[n % 10] : '');
-    if (n < 1000) return a[Math.floor(n / 100)] + ' Hundred' + (n % 100 !== 0 ? ' and ' + inWords(n % 100) : '');
-    if (n < 100000) return inWords(Math.floor(n / 1000)) + ' Thousand' + (n % 1000 !== 0 ? ' ' + inWords(n % 1000) : '');
-    if (n < 10000000) return inWords(Math.floor(n / 100000)) + ' Lakh' + (n % 100000 !== 0 ? ' ' + inWords(n % 100000) : '');
-    return inWords(Math.floor(n / 10000000)) + ' Crore' + (n % 10000000 !== 0 ? ' ' + inWords(n % 10000000) : '');
+    return a[Math.floor(n / 100)] + ' Hundred' + (n % 100 !== 0 ? ' and ' + underThousand(n % 100) : '');
   }
-  return inWords(num);
+
+  function inIndianWords(n) {
+    if (n < 1000) return underThousand(n);
+    if (n < 100000) return inIndianWords(Math.floor(n / 1000)) + ' Thousand' + (n % 1000 !== 0 ? ' ' + inIndianWords(n % 1000) : '');
+    if (n < 10000000) return inIndianWords(Math.floor(n / 100000)) + ' Lakh' + (n % 100000 !== 0 ? ' ' + inIndianWords(n % 100000) : '');
+    return inIndianWords(Math.floor(n / 10000000)) + ' Crore' + (n % 10000000 !== 0 ? ' ' + inIndianWords(n % 10000000) : '');
+  }
+
+  function inIntlWords(n) {
+    if (n < 1000) return underThousand(n);
+    if (n < 1000000) return inIntlWords(Math.floor(n / 1000)) + ' Thousand' + (n % 1000 !== 0 ? ' ' + inIntlWords(n % 1000) : '');
+    if (n < 1000000000) return inIntlWords(Math.floor(n / 1000000)) + ' Million' + (n % 1000000 !== 0 ? ' ' + inIntlWords(n % 1000000) : '');
+    return inIntlWords(Math.floor(n / 1000000000)) + ' Billion' + (n % 1000000000 !== 0 ? ' ' + inIntlWords(n % 1000000000) : '');
+  }
+
+  const words = currency === '₹' ? inIndianWords(num) : inIntlWords(num);
+  return `${label} ${words} Only`;
 }

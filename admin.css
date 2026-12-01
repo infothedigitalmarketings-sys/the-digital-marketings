@@ -1713,11 +1713,63 @@ body {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  background: var(--admin-card);
+  background: var(--admin-bg-card);
   border: 1px solid var(--admin-border);
   padding: 16px 24px;
-  border-radius: var(--admin-radius);
+  border-radius: var(--radius-lg);
   margin-bottom: 24px;
+}
+
+.inv-studio-grid {
+  display: grid;
+  grid-template-columns: 440px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.inv-editor-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.inv-editor-card {
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+}
+
+.inv-editor-heading {
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--admin-primary);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.inv-editor-item-row {
+  background: var(--admin-bg-input);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inv-preview-panel {
+  position: sticky;
+  top: 86px;
+}
+
+@media (max-width: 1280px) {
+  .inv-studio-grid {
+    grid-template-columns: 1fr;
+  }
+  .inv-preview-panel {
+    position: static;
+  }
 }
 
 .invoice-paper {
@@ -2112,6 +2164,19 @@ body {
     border: none !important;
   }
   
+  .inv-studio-grid,
+  .inv-preview-panel {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .inv-editor-panel {
+    display: none !important;
+  }
+
   /* 2. INVOICE PAPER CANVAS */
   .invoice-paper {
     display: block !important;
@@ -2508,6 +2573,8 @@ body {
   background: #FEF3C7;
   color: #92400E;
   border: 1px solid #F59E0B;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 .inv-paper-status-pill.paid {
