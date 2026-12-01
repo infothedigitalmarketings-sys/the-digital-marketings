@@ -594,7 +594,7 @@ function initClock() {
 let currentPin = '';
 
 function getAdminPin() {
-  return localStorage.getItem(TDM_ADMIN_KEYS.PIN) || '1234';
+  return localStorage.getItem(TDM_ADMIN_KEYS.PIN) || '7733';
 }
 
 function initPinLock() {
@@ -617,7 +617,7 @@ function initPinLock() {
     if (val === 'clear') {
       currentPin = '';
       updateDots();
-      if (lockStatus) lockStatus.textContent = 'Enter 4-digit security PIN (Default: 1234)';
+      if (lockStatus) lockStatus.textContent = 'Enter 4-digit security PIN';
       return;
     }
     if (val === 'back') {
@@ -649,7 +649,7 @@ function initPinLock() {
       setTimeout(() => {
         updateDots();
         if (lockStatus) {
-          lockStatus.textContent = 'Enter 4-digit security PIN (Default: 1234)';
+          lockStatus.textContent = 'Enter 4-digit security PIN';
           lockStatus.style.color = '';
         }
       }, 800);
