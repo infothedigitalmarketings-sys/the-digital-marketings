@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+Disallow: /social-posts.html
+Disallow: /data/
 
 Sitemap: https://thedigitalmarketings.com/sitemap.xml

@@ -147,7 +147,7 @@ const DEFAULT_SITE_CONFIG = {
       id: 'complete-360',
       name: 'Complete 360° Suite',
       price: 16499,
-      originalPrice: 19494,
+      originalPrice: 22494,
       unit: '/ month'
     }
   ]

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T07:30:00.000Z",
+  "updatedAt": "2026-12-14T12:30:00.000Z",
   "currency": "₹",
   "bundleDiscountPercent": 15,
   "seoSprintPrice": 14999,
@@ -102,7 +102,7 @@
       "id": "complete-360",
       "name": "Complete 360° Suite",
       "price": 16499,
-      "originalPrice": 19494,
+      "originalPrice": 22494,
       "unit": "/ month"
     }
   ]
